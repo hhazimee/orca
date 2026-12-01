@@ -27,6 +27,7 @@ import {
 } from './root-project-header-drop'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { isForkSidebarRow } from '../../../../../../shared/sidebar-list/fork-sidebar-row-types'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 const readLiveRepos = (): readonly Repo[] => getAppStoreState().repos
@@ -149,7 +150,7 @@ export function useWorktreeSidebarHeaderDrag(args: {
       const row = rows[i]
       if (row.type === 'host-header') {
         hosts.push(row.hostId)
-      } else {
+      } else if (!isForkSidebarRow(row)) {
         nonHosts.push(row)
       }
     }

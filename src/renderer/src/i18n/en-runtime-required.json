@@ -932,6 +932,10 @@
           "moreLoadedPaths_one": "and {{count}} more loaded path",
           "moreLoadedPaths_other": "and {{count}} more loaded paths"
         },
+        "ForkWorktreeFoldRow": {
+          "count_one": "{{count}} worktree",
+          "count_other": "{{count}} worktrees"
+        },
         "HostRemoveDialog": {
           "alsoRemoveWorkspaces_one": "Also remove this workspace from Orca",
           "alsoRemoveWorkspaces_other": "Also remove these {{count}} workspaces from Orca",

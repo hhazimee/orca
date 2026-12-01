@@ -1,5 +1,6 @@
 import { fingerprintStringList } from '../../../../../../shared/text/string-fingerprint'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
+import { isForkSidebarRow } from '../../../../../../shared/sidebar-list/fork-sidebar-row-types'
 
 export type RenderRow = HostSectionRow
 
@@ -20,6 +21,9 @@ export function getRenderRowKey(row: RenderRow): string {
     return `pending:${row.creationId}`
   }
   if (row.type === 'folder-workspace') {
+    return row.key
+  }
+  if (isForkSidebarRow(row)) {
     return row.key
   }
   return `wt:${row.rowKey}`

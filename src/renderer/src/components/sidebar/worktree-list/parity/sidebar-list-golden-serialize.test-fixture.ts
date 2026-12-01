@@ -101,6 +101,9 @@ export function serializeSidebarRow(
         field('path', row.occurrence ? sectionPath(row.occurrence) : undefined),
         field('parent', row.occurrence?.parent?.key)
       ])
+    case 'fork-chat':
+    case 'fork-worktree-fold':
+      return line('FORK', [field('key', row.key)])
     case 'pending-creation':
       return line('PENDING', [
         field('key', row.key),

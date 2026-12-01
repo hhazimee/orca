@@ -312,6 +312,8 @@ export function projectParityRows(
       // Desktop-only cards: the feed never carries detected worktrees (see exclusions).
       case 'imported-worktrees-card':
       case 'new-external-worktrees-inbox':
+      case 'fork-chat':
+      case 'fork-worktree-fold':
         return []
     }
   })

@@ -36,6 +36,8 @@ import { getCollapsibleSectionHeaderKeys } from './header-event-guards'
 import type { SectionHeaderRowContext } from './section-header-row-context'
 import type { WorktreeRowDragState } from '../drag/row-state'
 import type { Translate } from '@/i18n/use-translate'
+import { isForkSidebarRow } from '../../../../../../shared/sidebar-list/fork-sidebar-row-types'
+import { renderForkSidebarRow } from '../fork/fork-sidebar-virtual-row'
 
 export type WorktreeVirtualRowContext = {
   dragUnitsByRow: ReadonlyMap<number, { identity: string }>
@@ -183,6 +185,15 @@ export function renderWorktreeVirtualRow(
       row,
       vItem,
       measureVirtualRowElement: ctx.measureVirtualRowElement
+    })
+  }
+
+  if (isForkSidebarRow(row)) {
+    return renderForkSidebarRow({
+      row,
+      vItem,
+      measureVirtualRowElement: ctx.measureVirtualRowElement,
+      toggleGroup: ctx.toggleGroupWithScrollAnchor
     })
   }
 

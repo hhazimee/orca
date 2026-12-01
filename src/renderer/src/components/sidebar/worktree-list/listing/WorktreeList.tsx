@@ -40,6 +40,7 @@ import { useSidebarWorktreeFilters } from './use-filters'
 import { useSidebarWorktreeSelection } from '../navigation/use-selection'
 import { useWindowSidebarListModel } from './use-window-list-model'
 import { useMainSidebarListModel } from './use-main-list-model'
+import { withForkProjectChatRows } from '../fork/use-fork-project-chat-rows'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { useWorktreeStatusMutations } from '../drag/use-status-mutations'
@@ -72,10 +73,11 @@ type WorktreeListProps = {
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 
 // Desktop windows consume main’s sidebar inputs; paired web clients derive their own view.
-const useSidebarListModel =
+const useSidebarListModel = withForkProjectChatRows(
   ORCA_SIDEBAR_INPUTS_IS_MAIN && !isPairedWebClientWindow()
     ? useMainSidebarListModel
     : useWindowSidebarListModel
+)
 
 const WorktreeList = React.memo(function WorktreeList({
   scrollOffsetRef,
