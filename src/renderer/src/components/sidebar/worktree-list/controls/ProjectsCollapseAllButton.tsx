@@ -32,6 +32,7 @@ export function ProjectsCollapseAllButton({
       )}
       shortcut={shortcut}
       announcing={announcing}
+      alwaysShown
       toggleAttributes={PROJECTS_TOGGLE_ATTRIBUTES}
     />
   )

@@ -14,6 +14,7 @@ import {
   resolveRuntimePath
 } from '../../shared/file-access/cross-platform-path'
 import { createFolderScanGroupReuse } from './folder-scan-group-reuse'
+import { selectForkFolderScopes } from './fork-folder-scopes'
 
 type CreateGroupInput = {
   name: string
@@ -116,32 +117,9 @@ function buildSparseFolderScopes(args: {
     }
   }
 
-  const meaningfulPaths = [...folderStats.entries()]
-    .filter(([relativePath, stats]) => {
-      if (!relativePath) {
-        return false
-      }
-      return (
-        stats.directRepoCount >= 2 ||
-        (stats.directRepoCount > 0 && stats.totalRepoCount > stats.directRepoCount)
-      )
-    })
-    .map(([relativePath]) => relativePath)
-    .sort(
-      (left, right) => left.split('/').length - right.split('/').length || left.localeCompare(right)
-    )
-  const meaningfulPathSet = new Set(meaningfulPaths)
-
-  return meaningfulPaths.map((relativePath) => {
-    const parentRelativePath =
-      getNearestScopePath(relativePath.split('/').slice(0, -1).join('/'), meaningfulPathSet) ?? null
-    return {
-      relativePath,
-      name: relativePath,
-      folderPath: resolveFolderPath(args.parentPath, relativePath),
-      parentRelativePath
-    }
-  })
+  return selectForkFolderScopes(folderStats, (relativePath) =>
+    resolveFolderPath(args.parentPath, relativePath)
+  )
 }
 
 export function createNestedProjectGroupResolver(args: {

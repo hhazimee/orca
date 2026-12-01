@@ -18,6 +18,7 @@ export function SectionCollapseAllButton({
   expandLabel,
   shortcut,
   announcing = false,
+  alwaysShown = false,
   toggleAttributes
 }: {
   allCollapsed: boolean
@@ -28,6 +29,8 @@ export function SectionCollapseAllButton({
   shortcut?: ShortcutKeyComboDetails
   /** A tour points at it, so it stays shown without hover. */
   announcing?: boolean
+  /** Stays shown without hover. */
+  alwaysShown?: boolean
   /** Marks the wrapper for tours and tests, e.g. `{ 'data-projects-collapse-toggle': '' }`. */
   toggleAttributes?: Record<`data-${string}`, string>
 }): React.JSX.Element {
@@ -40,7 +43,7 @@ export function SectionCollapseAllButton({
       <Tooltip>
         <span
           {...toggleAttributes}
-          {...(announcing ? { [SIDEBAR_HEADER_FOLD_PIN_ATTRIBUTE]: '' } : {})}
+          {...(announcing || alwaysShown ? { [SIDEBAR_HEADER_FOLD_PIN_ATTRIBUTE]: '' } : {})}
           className={cn(
             // Why: the slot keeps its width at rest so revealing it on hover never shifts the title.
             'flex w-6 shrink-0 text-muted-foreground/80 transition-opacity duration-200 ease-out motion-reduce:transition-none can-hover:group-hover/sidebar-header:duration-300',
