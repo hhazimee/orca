@@ -41,19 +41,16 @@ import { useSidebarWorktreeSelection } from '../navigation/use-selection'
 import { useWindowSidebarListModel } from './use-window-list-model'
 import { useMainSidebarListModel } from './use-main-list-model'
 import { withForkProjectChatRows } from '../fork/use-fork-project-chat-rows'
+import { forkProjectCollapseKeys } from '../fork/fork-project-collapse-keys'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { useWorktreeStatusMutations } from '../drag/use-status-mutations'
 import { shouldFiltersHideAllRows } from './sidebar-empty-state-gate'
 import { useWorkspaceBoardStatuses } from '../../workspace-status/presentation/use-workspace-board-statuses'
-import { ProjectsCollapseAllButton } from '../controls/ProjectsCollapseAllButton'
+import { ForkProjectsLevelButtons } from '../fork/ForkProjectsLevelButtons'
 import { useProjectsCollapseShortcut } from '../controls/use-projects-collapse-shortcut'
 import { useProjectsCollapseAllAnnouncement } from '../controls/use-projects-collapse-all-announcement'
-import {
-  areAllProjectsCollapsed,
-  getRenderedProjectCollapseKeys,
-  setAllProjectsCollapsed
-} from './project-collapse-all'
+import { areAllProjectsCollapsed, setAllProjectsCollapsed } from './project-collapse-all'
 import {
   selectDetectedWorktreesByRepo,
   selectFolderWorkspaces
@@ -173,7 +170,7 @@ const WorktreeList = React.memo(function WorktreeList({
   )
   const effectiveCollapsedGroups = rowModel.effectiveCollapsedGroups
   const projectCollapseKeys = useMemo(
-    () => (groupBy === 'repo' ? getRenderedProjectCollapseKeys(rowModel.sectionRows) : []),
+    () => (groupBy === 'repo' ? forkProjectCollapseKeys(rowModel.sectionRows) : []),
     [groupBy, rowModel.sectionRows]
   )
   const projectSectionCount = useMemo(
@@ -300,9 +297,9 @@ const WorktreeList = React.memo(function WorktreeList({
     <>
       {projectsCollapseTarget && projectCollapseKeys.length > 0
         ? createPortal(
-            <ProjectsCollapseAllButton
-              allCollapsed={allProjectsCollapsed}
-              onToggle={handleToggleAllProjects}
+            <ForkProjectsLevelButtons
+              rows={rowModel.sectionRows}
+              collapsed={effectiveCollapsedGroups}
             />,
             projectsCollapseTarget
           )

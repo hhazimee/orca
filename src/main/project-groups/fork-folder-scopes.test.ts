@@ -4,7 +4,7 @@ import { createProjectGroup } from '../../shared/project/groups/project-groups'
 import { createNestedProjectGroupResolver } from './nested-repo-import'
 
 describe('createNestedProjectGroupResolver', () => {
-  it('groups folders holding 2+ repos, lifts lone repos and skips single-group wrappers', () => {
+  it('mirrors repo folders and skips single-group wrappers', () => {
     const root = '/Users/x/Development'
     const repoPaths = [
       `${root}/ClaudeUsage`,
@@ -42,8 +42,8 @@ describe('createNestedProjectGroupResolver', () => {
 
     expect(chain(`${root}/ClaudeUsage`)).toEqual(['Development'])
     expect(chain(`${root}/glow-power/apps/a`)).toEqual(['Development', 'glow-power', 'apps'])
-    expect(chain(`${root}/glow-power/docs/kg`)).toEqual(['Development', 'glow-power'])
-    expect(chain(`${root}/anchor/site`)).toEqual(['Development'])
+    expect(chain(`${root}/glow-power/docs/kg`)).toEqual(['Development', 'glow-power', 'docs'])
+    expect(chain(`${root}/anchor/site`)).toEqual(['Development', 'anchor'])
     expect(chain(`${root}/clients/acme/web`)).toEqual(['Development', 'clients/acme'])
   })
 })

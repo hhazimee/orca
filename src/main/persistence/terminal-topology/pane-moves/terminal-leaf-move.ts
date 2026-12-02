@@ -28,6 +28,7 @@ import {
   changedRelayKeys,
   forgetDesktopRelayKeys
 } from '../../../../shared/workspace-session/desktop-relay-ownership'
+import { rekeyForkArchivedChat } from '../../../../shared/orca-profiles/fork-agents-view-rekey'
 
 type PlannedTerminalLeafMove = {
   result: TerminalLeafMoveResult
@@ -242,7 +243,11 @@ export function rekeyPaneProfileRecords(
       }
       return next
     })
-  const nextUi = rekeyedUi !== ui ? rekeyedUi : undefined
+  let nextUi = rekeyedUi !== ui ? rekeyedUi : undefined
+  const forkView = rekeyForkArchivedChat(ui?.forkAgentsView, fromPaneKey, toPaneKey)
+  if (ui && forkView !== ui.forkAgentsView) {
+    nextUi = { ...(nextUi ?? ui), forkAgentsView: forkView }
+  }
   const leases = state.sshRemotePtyLeases ?? []
   const leasesChanged = leases.some(
     (lease) => lease.tabId === from.tabId && lease.leafId === from.leafId

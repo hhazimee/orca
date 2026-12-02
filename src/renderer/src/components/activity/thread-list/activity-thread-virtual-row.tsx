@@ -4,6 +4,7 @@ import { clearActivityThread, isClearableActivityThread } from './activity-clear
 import { ActivityStatusGroupHeader } from './activity-thread-controls'
 import { ActivityThreadContextMenu } from './activity-thread-context-menu'
 import { ActivityThreadRow } from './activity-thread-row'
+import { useForkAgentThreadRow } from '../sidebar/fork/use-fork-agent-thread-row'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityVirtualItemDescriptor } from './activity-thread-virtual-items'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
@@ -50,6 +51,7 @@ export function ActivityThreadVirtualRow({
   groupBy: ActivityGroupBy
 }): React.JSX.Element {
   const t = useTranslate()
+  const ThreadRow = useForkAgentThreadRow() ?? ActivityThreadRow
   if (item.type === 'header') {
     return (
       <div
@@ -87,7 +89,7 @@ export function ActivityThreadVirtualRow({
       {(menuOpen) => (
         // Wrap the row: stacking two Radix triggers on its hover target would compose their refs.
         <div className="pb-0.5">
-          <ActivityThreadRow
+          <ThreadRow
             thread={item.thread}
             selected={isOpen}
             multiSelected={!isOpen && multiSelectedKeys.has(item.thread.paneKey)}

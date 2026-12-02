@@ -23,14 +23,14 @@ function nearestScopeAbove(relativePath: string, scopes: ReadonlySet<string>): s
   return null
 }
 
-/** A folder groups once it holds 2+ repos (a lone repo lifts into the nearest group); a reposless folder wrapping one group is skipped. */
+/** Every folder holding a repo groups, mirroring the folder tree; a repo-less folder wrapping one group is skipped. */
 export function selectForkFolderScopes(
   folderStats: ReadonlyMap<string, FolderStats>,
   toFolderPath: (relativePath: string) => string
 ): ForkFolderScope[] {
   const scopes = new Set(
     [...folderStats]
-      .filter(([relativePath, stats]) => relativePath.length > 0 && stats.totalRepoCount >= 2)
+      .filter(([relativePath, stats]) => relativePath.length > 0 && stats.totalRepoCount >= 1)
       .map(([relativePath]) => relativePath)
   )
   for (const relativePath of [...scopes].sort(byDepth).toReversed()) {

@@ -4705,6 +4705,18 @@
       }
     },
     "components": {
+      "forkAgentDashboard": {
+        "title": "Agent dashboard",
+        "close": "Close agent dashboard",
+        "openOnly": "Open chats only",
+        "showQuiet_one": "Show {{count}} quiet project",
+        "showQuiet_other": "Show {{count}} quiet projects",
+        "project": "Project",
+        "agents": "Agents",
+        "lastActivity": "Last activity",
+        "noProjects": "No projects",
+        "noChats": "No open chats"
+      },
       "railPage": {
         "closeSearch": "Close search"
       },
@@ -10181,6 +10193,10 @@
         "ForkWorktreeFoldRow": {
           "count_one": "{{count}} worktree",
           "count_other": "{{count}} worktrees"
+        },
+        "ForkProjectsLevelButtons": {
+          "collapse": "Collapse one level",
+          "expand": "Expand one level"
         }
       },
       "shared": {
@@ -21624,6 +21640,39 @@
           "clearMany": "Clear {{count}} Agents from List",
           "markManyRead": "Mark {{count}} Agents Read",
           "markManyUnread": "Mark {{count}} Agents Unread"
+        },
+        "sidebar": {
+          "fork": {
+            "restore": "Restore",
+            "archive": "Archive",
+            "scope": {
+              "project": "This project",
+              "all": "All projects"
+            },
+            "section": {
+              "needs": "Needs you",
+              "running": "Running",
+              "done": "Done",
+              "archived": "Archived"
+            },
+            "status": {
+              "shell": "Working: running a shell command",
+              "browser": "Working: using the browser",
+              "read": "Working: reading files",
+              "search": "Working: searching files",
+              "listFiles": "Working: listing files",
+              "fileChange": "Working: editing files",
+              "webSearch": "Working: searching the web",
+              "subagent": "Working: running a subagent",
+              "plan": "Working: updating the plan",
+              "mcp": "Working: using a tool",
+              "answer": "Waiting for your answer",
+              "approval": "Waiting for approval",
+              "you": "Waiting for you",
+              "stoppedByYou": "Stopped by you",
+              "stopped": "Stopped"
+            }
+          }
         }
       },
       "confirmation": {

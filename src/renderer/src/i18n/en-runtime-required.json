@@ -403,6 +403,10 @@
           }
         }
       },
+      "forkAgentDashboard": {
+        "showQuiet_one": "Show {{count}} quiet project",
+        "showQuiet_other": "Show {{count}} quiet projects"
+      },
       "github": {
         "PRFilterSections": {
           "authorCount_one": "{{count}} author",

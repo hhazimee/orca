@@ -30,6 +30,7 @@ import {
   omitUndefinedValues,
   tolerateUnknownValues
 } from './ui-update-value-tolerance-params'
+import { forkAgentsViewStateSchema, ForkTopLevelViewSchema } from './fork-client-ui-params'
 
 export const NullableString = lazyZodSchema(() => z.string().nullable())
 
@@ -127,7 +128,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
       lastActiveRepoId: NullableString.optional(),
       lastActiveWorktreeId: NullableString.optional(),
       // Why: sync hydration ignores this persisted startup view, so paired windows stay put.
-      activeView: TopLevelViewSchema.optional(),
+      activeView: TopLevelViewSchema.or(ForkTopLevelViewSchema).optional(),
       sidebarWidth: z.number().finite().optional(),
       sidebarOpen: z.boolean().optional(),
       rightSidebarOpen: z.boolean().optional(),
@@ -167,6 +168,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
       agentsReadFilter: z.enum(THREAD_READ_FILTER_VALUES).optional(),
       agentsGroupBy: z.enum(ACTIVITY_GROUP_BY_VALUES).optional(),
       activityInboxStatusFilter: z.enum(ACTIVITY_INBOX_STATUS_FILTER_VALUES).optional(),
+      forkAgentsView: forkAgentsViewStateSchema.optional(),
       workspaceHostOrder: z.array(z.string()).optional(),
       automationHostFilter: z
         .union([

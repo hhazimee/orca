@@ -3,6 +3,7 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStore } from '@/store'
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
 import type { SidebarAgentsListProps } from '../activity/sidebar/SidebarAgentsList'
+import { ForkAgentsListScope } from '../activity/sidebar/fork/ForkAgentsListScope'
 
 // Load the shared Activity badge/list pipeline after the sidebar shell.
 const SidebarAgentsList = lazyWithRetry(() => import('../activity/sidebar/SidebarAgentsList'))
@@ -24,7 +25,11 @@ export function SidebarActivityBody({
 }): React.JSX.Element | null {
   const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   if (!inbox) {
-    return <SidebarAgentsList {...props} />
+    return (
+      <ForkAgentsListScope active={props.active !== false}>
+        <SidebarAgentsList {...props} groupBy="status" />
+      </ForkAgentsListScope>
+    )
   }
   return props.active && !hiddenByRailPage ? (
     <ActivityInbox

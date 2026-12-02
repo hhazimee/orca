@@ -15,6 +15,7 @@ import type { UsageMachine } from '../agent-usage/display/usage-machine'
 import type { StatusBarUsageFormat } from '../status-bar/status-bar-usage-format'
 import type { PersistedTrustedOrcaHooks } from '../workspace-setup/orca-yaml-hook-types'
 import type { CustomPet } from '../pets/pet-types'
+import type { ForkAgentsViewState } from './fork-agents-view-state'
 import type {
   AgentActivityDisplayMode,
   ManualRepoOrderEntry,
@@ -139,6 +140,7 @@ export type PersistedUIState = {
   agentsGroupBy?: ActivityGroupBy
   /** Activity inbox status filter (rail on). Absent means 'all'. */
   activityInboxStatusFilter?: ActivityInboxStatusFilter
+  forkAgentsView?: ForkAgentsViewState
   collapsedGroups: string[]
   uiZoomLevel: number
   editorFontZoomLevel: number

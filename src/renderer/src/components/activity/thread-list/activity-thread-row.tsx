@@ -21,7 +21,7 @@ import type { ActivityGroupBy } from '../../../../../shared/agent-status/present
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityThreadClickEvent } from './use-activity-thread-selection'
 
-function ActivityThreadRowAction({
+export function ActivityThreadRowAction({
   label,
   onClick,
   keyboardReachable = false,

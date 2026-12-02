@@ -1,4 +1,4 @@
-import { useMemo, useRef, useSyncExternalStore } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
 import {
   getActivityThreadInputs,
@@ -14,6 +14,11 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import {
+  useForkAgentsViewHydrated,
+  useForkArchivedAt
+} from '@/components/activity/sidebar/fork/fork-agents-view-store'
+import { isForkChatArchived } from '@/components/activity/sidebar/fork/fork-chat-archived'
 
 /** Open chats keyed by the host-qualified worktree they run in, newest first. */
 export type ForkChatIndex = {
@@ -34,17 +39,28 @@ function readAllThreads(): readonly AgentPaneThread[] {
   return readActivityThreadSnapshot('all', getActivityThreadInputs('all')).allThreads
 }
 
+/** Chats the sidebar shows: no hidden child agents, no archived chats, newest first. */
+export function forkOpenChats(
+  threads: readonly AgentPaneThread[],
+  archivedAt: Readonly<Record<string, number>>
+): AgentPaneThread[] {
+  const hiddenChildren = collectHiddenChildAgentPaneKeys(threads)
+  return threads
+    .filter(
+      (thread) => !hiddenChildren.has(thread.paneKey) && !isForkChatArchived(thread, archivedAt)
+    )
+    .sort((a, b) => b.latestTimestamp - a.latestTimestamp)
+}
+
 function buildForkChatIndex(
   threads: readonly AgentPaneThread[],
-  defaultHostId: ExecutionHostId
+  defaultHostId: ExecutionHostId,
+  archivedAt: Readonly<Record<string, number>>
 ): { fingerprint: string; index: ForkChatIndex } {
   if (threads.length === 0) {
     return { fingerprint: '', index: EMPTY_INDEX }
   }
-  const hiddenChildren = collectHiddenChildAgentPaneKeys(threads)
-  const sorted = threads
-    .filter((thread) => !hiddenChildren.has(thread.paneKey))
-    .sort((a, b) => b.latestTimestamp - a.latestTimestamp)
+  const sorted = forkOpenChats(threads, archivedAt)
   const byIdentity = new Map<string, string[]>()
   const rankByPaneKey = new Map<string, number>()
   const parts: string[] = []
@@ -65,22 +81,34 @@ function buildForkChatIndex(
   return { fingerprint: parts.join('\n\n'), index: { byIdentity, rankByPaneKey } }
 }
 
+/** Every host's threads from the shared Activity projection, attached only while enabled. */
+export function useForkAllThreads(enabled = true): readonly AgentPaneThread[] {
+  const inputs = useSyncExternalStore(
+    enabled ? subscribeAll : subscribeNone,
+    enabled ? readAllInputs : readNoInputs
+  )
+  return inputs ? readActivityThreadSnapshot('all', inputs).allThreads : NO_THREADS
+}
+
 /** Attaches the Activity projection only while enabled; status ticks keep the same index object. */
 export function useForkProjectChatIndex(
   enabled: boolean,
   defaultHostId: ExecutionHostId
 ): ForkChatIndex {
-  const inputs = useSyncExternalStore(
-    enabled ? subscribeAll : subscribeNone,
-    enabled ? readAllInputs : readNoInputs
+  const hydrated = useForkAgentsViewHydrated()
+  const threads = useForkAllThreads(enabled && hydrated)
+  const archivedAt = useForkArchivedAt()
+  const built = useMemo(
+    () => buildForkChatIndex(threads, defaultHostId, archivedAt),
+    [threads, defaultHostId, archivedAt]
   )
-  const threads = inputs ? readActivityThreadSnapshot('all', inputs).allThreads : NO_THREADS
-  const built = useMemo(() => buildForkChatIndex(threads, defaultHostId), [threads, defaultHostId])
-  const stable = useRef(built)
-  if (stable.current.fingerprint !== built.fingerprint) {
-    stable.current = built
+  // Keep the previous index while the chat set is unchanged, adopting a new one during render.
+  const [stable, setStable] = useState(built)
+  if (stable.fingerprint === built.fingerprint) {
+    return stable.index
   }
-  return stable.current.index
+  setStable(built)
+  return built.index
 }
 
 const threadsByPaneKeyCache = new WeakMap<

@@ -2,6 +2,10 @@ import React, { useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { SidebarActivityBadge, useSidebarActivitySummary } from './sidebar-activity-badge'
+import {
+  useForkAgentsListThreads,
+  useForkUnarchivedThreads
+} from './fork/use-fork-agents-list-threads'
 import { activityThreadStatusId } from '@/components/activity/threads/activity-thread-presentation'
 import { agentListStatusNeedsYou } from '../../../../../shared/agent-status/presentation/agent-list-status'
 import { Input } from '@/components/ui/input'
@@ -60,7 +64,7 @@ export default function SidebarAgentsList({
     showChildAgents,
     badgeOnly: !active
   })
-  const { visibleThreads } = threads
+  const visibleThreads = useForkUnarchivedThreads(threads.visibleThreads)
 
   const counts = { attention: 0, working: 0 }
   for (const thread of visibleThreads) {
@@ -137,7 +141,7 @@ function SidebarAgentsListBody({
     visibleThreads,
     markAllReadThreads,
     visibleThreadGroups
-  } = threads
+  } = useForkAgentsListThreads(threads)
 
   const {
     markThreadRead,
@@ -237,8 +241,6 @@ function SidebarAgentsListBody({
       {optionsTarget
         ? createPortal(
             <ActivityThreadOptionsMenu
-              groupBy={groupBy}
-              onGroupByChange={setGroupBy}
               compactMode={compactMode}
               showChildAgents={showChildAgents}
               hasUnreadThreads={hasUnreadThreads}
