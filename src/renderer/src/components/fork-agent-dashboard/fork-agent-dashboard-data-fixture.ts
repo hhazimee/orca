@@ -210,9 +210,9 @@ export const DASHBOARD_FIXTURE_ROWS = buildForkDashboardRows({
   defaultHostId: LOCAL_EXECUTION_HOST_ID,
   repos: Object.values(REPOS),
   projectGroups: DASHBOARD_FIXTURE_GROUPS,
-  folderWorkspaces: FOLDERS,
+  folders: FOLDERS,
   projectOrderBy: 'manual',
-  worktreesByRepo: null,
+  repoWorktrees: null,
   projectGrouping: undefined,
   visibleWorkspaceHostIds: null,
   workspaceHostScope: ALL_EXECUTION_HOSTS_SCOPE

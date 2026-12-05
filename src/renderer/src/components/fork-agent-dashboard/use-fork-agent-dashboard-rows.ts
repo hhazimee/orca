@@ -46,9 +46,9 @@ export function useForkAgentDashboardRows(): { rows: ForkDashboardRow[]; hydrate
         defaultHostId,
         repos,
         projectGroups,
-        folderWorkspaces,
+        folders: folderWorkspaces,
         projectOrderBy,
-        worktreesByRepo,
+        repoWorktrees: worktreesByRepo,
         projectGrouping,
         visibleWorkspaceHostIds,
         workspaceHostScope

@@ -43,7 +43,12 @@ function ForkThreadProjectChip({ thread }: { thread: AgentPaneThread }): React.J
   }
   return group ? (
     <ProjectChip
-      repo={{ displayName: group.name, badgeColor: group.color ?? '' }}
+      repo={{
+        id: group.id,
+        addedAt: group.createdAt,
+        displayName: group.name,
+        badgeColor: group.color ?? ''
+      }}
       className="max-w-[40%]"
     />
   ) : null

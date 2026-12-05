@@ -77,10 +77,10 @@ export type ForkDashboardRowsArgs = {
   defaultHostId: ExecutionHostId
   repos: readonly Repo[]
   projectGroups: readonly ProjectGroup[]
-  folderWorkspaces: readonly FolderWorkspace[]
+  folders: readonly FolderWorkspace[]
   projectOrderBy: ProjectOrderBy
   /** Only read for 'recent' project order. */
-  worktreesByRepo: Readonly<Record<string, Worktree[]>> | null
+  repoWorktrees: Readonly<Record<string, Worktree[]>> | null
   projectGrouping: ProjectGroupingModel | undefined
   visibleWorkspaceHostIds: readonly ExecutionHostId[] | null
   workspaceHostScope: ExecutionHostScope
@@ -170,7 +170,7 @@ export function buildForkDashboardRows(args: ForkDashboardRowsArgs): ForkDashboa
     defaultHostId
   )
   const folderWorkspaces = filterFolderWorkspacesForVisibleHosts(
-    args.folderWorkspaces,
+    args.folders,
     args.projectGroups,
     visibleHostIdSet,
     defaultHostId
@@ -196,7 +196,7 @@ export function buildForkDashboardRows(args: ForkDashboardRowsArgs): ForkDashboa
       label: repo.displayName,
       items:
         args.projectOrderBy === 'recent'
-          ? (args.worktreesByRepo?.[repo.id] ?? NO_WORKTREES)
+          ? (args.repoWorktrees?.[repo.id] ?? NO_WORKTREES)
           : NO_WORKTREES,
       repo,
       repoIds: new Set([repo.id])
