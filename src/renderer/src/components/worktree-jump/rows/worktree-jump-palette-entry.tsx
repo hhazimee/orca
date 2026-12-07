@@ -7,7 +7,7 @@ import { cn } from '@/lib/class-names'
 import { PaletteCreateWorktreeRow } from '@/components/cmd-j/PaletteCreateWorktreeRow'
 import type { PaletteListEntry } from '../worktree-jump-palette-model'
 import type { WorktreeJumpPaletteController } from '../use-worktree-jump-palette-controller'
-import { WorktreeJumpPaletteWorktreeRow } from './worktree-jump-palette-worktree-row'
+import { ForkWorktreeJumpPaletteWorktreeRow } from './fork/fork-worktree-jump-palette-worktree-row'
 import {
   WorktreeJumpPaletteActionRow,
   WorktreeJumpPaletteProjectRow
@@ -100,7 +100,11 @@ export function WorktreeJumpPaletteEntry({
   }
   if (entry.type === 'worktree') {
     return (
-      <WorktreeJumpPaletteWorktreeRow entry={entry} renderKey={renderKey} controller={controller} />
+      <ForkWorktreeJumpPaletteWorktreeRow
+        entry={entry}
+        renderKey={renderKey}
+        controller={controller}
+      />
     )
   }
   if (entry.type === 'task') {
