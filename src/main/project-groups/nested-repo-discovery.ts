@@ -16,6 +16,7 @@ import {
   type NestedRepoScanFilesystem,
   type TraversalFolder
 } from './nested-repo-scan-rules'
+import { createForkFolderCandidateTracker } from './fork-folder-candidates'
 
 async function probeGitMarkers(dirPath: string): Promise<{
   hasGitMarker: boolean
@@ -171,6 +172,7 @@ export async function scanNestedRepos(args: {
     { path: args.path, depth: 0, segments: [], ignoreRules: [] }
   ]
   let nextFolderIndex = 0
+  const forkFolders = createForkFolderCandidateTracker(args.path)
 
   while (nextFolderIndex < foldersToTraverse.length) {
     if (repos.length >= options.maxRepos) {
@@ -204,6 +206,7 @@ export async function scanNestedRepos(args: {
     if (noteAbort()) {
       break
     }
+    forkFolders.noteRead(currentFolder.path, entries)
     const currentIgnoreRules = [
       ...currentFolder.ignoreRules,
       ...(await readNestedRepoGitignoreRules({
@@ -247,6 +250,7 @@ export async function scanNestedRepos(args: {
           displayName: filesystem.basename(childPath),
           depth: currentFolder.depth + 1
         })
+        forkFolders.noteRepo(currentFolder.path)
         emitProgress()
         // Hide submodule-style descendants until the group UI supports selecting them.
         continue
@@ -254,8 +258,16 @@ export async function scanNestedRepos(args: {
       if (isIgnored) {
         continue
       }
+      const traversed = currentFolder.depth < options.maxDepth
+      forkFolders.noteFolder(
+        currentFolder.path,
+        childPath,
+        currentFolder.depth + 1,
+        name,
+        traversed
+      )
       // Breadth-first traversal spends the bounded scan on nearby siblings before deep branches.
-      if (currentFolder.depth < options.maxDepth) {
+      if (traversed) {
         foldersToTraverse.push({
           path: childPath,
           depth: currentFolder.depth + 1,
@@ -266,5 +278,12 @@ export async function scanNestedRepos(args: {
     }
   }
 
+  for (const folder of forkFolders.collect()) {
+    if (repos.length >= options.maxRepos) {
+      truncated = true
+      break
+    }
+    repos.push(folder)
+  }
   return buildResult('non_git_folder')
 }

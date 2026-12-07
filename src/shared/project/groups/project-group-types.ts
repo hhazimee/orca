@@ -38,6 +38,8 @@ export type NestedRepoCandidate = {
   path: string
   displayName: string
   depth: number
+  /** Fork: absent means git. */
+  kind?: 'git' | 'folder'
 }
 
 export type NestedRepoScanResult = {

@@ -66,13 +66,17 @@ export class RuntimeNestedRepoImport {
       { createNestedProjectGroupResolver, resolveNestedRepoSelection },
       { createNestedRepoImportTargetResolver },
       { inspectGitRepoAccessAsync },
-      { detectRepoLocalMetadata }
+      { detectRepoLocalMetadata },
+      { isForkFolderCandidate },
+      { importForkFolderCandidate }
     ] = await Promise.all([
       import('../../project-groups/nested-repo-discovery'),
       import('../../project-groups/nested-repo-import'),
       import('../../project-groups/nested-repo-import-target'),
       import('../../git/repositories/discovery/repo-detection'),
-      import('../../repository-icons/repo-icon-autodetect')
+      import('../../repository-icons/repo-icon-autodetect'),
+      import('../../project-groups/fork-folder-candidates'),
+      import('../../project-groups/fork-folder-candidate-import')
     ])
     const scan = await scanNestedRepos({ path: args.parentPath, options: { timeoutMs: 15_000 } })
     const selection = resolveNestedRepoSelection({ scan, projectPaths: args.projectPaths })
@@ -86,7 +90,7 @@ export class RuntimeNestedRepoImport {
         store,
         parentPath: scan.selectedPath,
         projectName: args.groupName,
-        selectedPaths: selection.selectedPaths,
+        selectedPaths: selection.selectedPaths.filter((path) => !isForkFolderCandidate(scan, path)),
         rejectedPaths: selection.rejectedPaths
       })
       if (result.importedCount + result.alreadyKnownCount > 0) {
@@ -124,6 +128,22 @@ export class RuntimeNestedRepoImport {
     const importTargetResolver = createNestedRepoImportTargetResolver()
     for (const repoPath of selection.selectedPaths) {
       try {
+        if (isForkFolderCandidate(scan, repoPath)) {
+          results.push(
+            await importForkFolderCandidate({
+              path: repoPath,
+              group: groupResolver.getGroupForRepo(repoPath),
+              importedProjectIdsByPath: importedProjectIdsByRepoPath,
+              getRepos: () => store.getRepos(),
+              isHostRow: (repo) =>
+                getRepoDialableSshTargetId(repo) === null &&
+                !getRepoExecutionHostId(repo).startsWith('ssh:'),
+              addRepo: (repo) => store.addRepo(repo),
+              moveProjectToGroup: (repo, groupId) => store.moveProjectToGroup!(repo, groupId)
+            })
+          )
+          continue
+        }
         await awaitWindowsHostGitEnvironmentReady({ cwd: repoPath })
         const gitAccess = await inspectGitRepoAccessAsync(repoPath)
         if (gitAccess.ownershipError) {

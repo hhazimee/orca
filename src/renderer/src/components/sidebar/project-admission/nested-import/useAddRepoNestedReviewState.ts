@@ -6,6 +6,7 @@ import {
   defaultProjectGroupNameForPath,
   type AddRepoDialogStep
 } from '../dialog/add-repo-dialog-types'
+import { useForkFolderCandidateView } from './fork-folder-candidates'
 
 export type NestedProjectReporter = (added: PausedLocalPathAdd | null) => void
 
@@ -146,9 +147,15 @@ export function useAddRepoNestedReviewState({
     setActiveNestedScanId(null)
   }, [cancelNestedRepoScan, setActiveNestedScanId, takeNestedProjectReporter])
 
+  const forkFolderView = useForkFolderCandidateView({
+    scan: nestedScan,
+    selectedPaths: nestedSelectedPaths,
+    setSelectedPaths: setNestedSelectedPaths
+  })
+
   return {
-    nestedScan,
-    nestedSelectedPaths,
+    nestedScan: forkFolderView.nestedScan,
+    nestedSelectedPaths: forkFolderView.nestedSelectedPaths,
     nestedGroupName,
     nestedConnectionId,
     nestedAttemptId,
@@ -157,7 +164,7 @@ export function useAddRepoNestedReviewState({
     nestedScanId,
     nestedImportScanId,
     nestedRuntimeEnvironmentId,
-    setNestedSelectedPaths,
+    setNestedSelectedPaths: forkFolderView.setNestedSelectedPaths,
     setNestedGroupName,
     setNestedScanInProgress,
     getNestedRepoRuntimeKind,

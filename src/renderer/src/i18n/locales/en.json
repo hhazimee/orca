@@ -10197,6 +10197,11 @@
         "ForkProjectsLevelButtons": {
           "collapse": "Collapse one level",
           "expand": "Expand one level"
+        },
+        "fork": {
+          "nestedImport": {
+            "includeFolders": "Include folders without git"
+          }
         }
       },
       "shared": {

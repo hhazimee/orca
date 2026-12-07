@@ -14,6 +14,7 @@ import type {
 import { NestedRepoScanLimitNotice } from '../../../repo/NestedRepoScanLimitNotice'
 import { getRuntimePathBasename } from '../../../../../../shared/file-access/cross-platform-path'
 import { useTranslate } from '@/i18n/use-translate'
+import { ForkIncludeFoldersSwitch } from './ForkIncludeFoldersSwitch'
 
 type AddRepoNestedImportStepProps = {
   scan: NestedRepoScanResult
@@ -116,6 +117,7 @@ export function AddRepoNestedImportStep({
         {scanInProgress || scan.truncated || scan.timedOut || scan.stopped ? (
           <NestedRepoScanLimitNotice scan={scan} />
         ) : null}
+        <ForkIncludeFoldersSwitch scan={scan} disabled={isAdding} />
         <div className="min-w-0 shrink-0 space-y-1">
           <p className="text-sm font-medium text-foreground">
             {t(

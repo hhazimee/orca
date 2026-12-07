@@ -13,6 +13,7 @@ import type { ProjectGroup } from '../../../../../../shared/project/groups/proje
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import '@/store/project-groups/project-group-owner-routing'
 import { createNestedRepoScanId } from '../../project-admission/dialog/add-repo-dialog-types'
+import { withForkFolderCandidateVisibility } from '../../project-admission/nested-import/fork-folder-candidates'
 
 export type FolderProjectGroupRefreshDependencies = Pick<
   AppState,
@@ -118,8 +119,8 @@ export async function refreshFolderProjectGroup(
   const existingPaths = new Set(
     ownedRepos().map((repo) => normalizeRuntimePathForComparison(repo.path))
   )
-  const newPaths = scan.repos
-    .map((repo) => repo.path)
+  const newPaths = withForkFolderCandidateVisibility(scan)
+    .repos.map((repo) => repo.path)
     .filter((path) => !existingPaths.has(normalizeRuntimePathForComparison(path)))
   if (newPaths.length === 0) {
     if (scanIncomplete) {

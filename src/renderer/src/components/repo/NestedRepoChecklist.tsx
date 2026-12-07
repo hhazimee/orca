@@ -1,5 +1,5 @@
 import { useCallback, useMemo, type Dispatch, type SetStateAction } from 'react'
-import { GitBranch } from 'lucide-react'
+import { Folder, GitBranch } from 'lucide-react'
 import type { NestedRepoScanResult } from '../../../../shared/project/groups/project-group-types'
 import { cn } from '@/lib/class-names'
 import {
@@ -118,7 +118,11 @@ export function NestedRepoChecklist({
                   })
                 }}
               />
-              <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
+              {repo.kind === 'folder' ? (
+                <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+              ) : (
+                <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
+              )}
               <span
                 className={cn(
                   'min-w-0 flex-1 truncate text-[13px] font-medium',

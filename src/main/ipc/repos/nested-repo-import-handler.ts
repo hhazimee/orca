@@ -17,6 +17,8 @@ import {
 } from '../../project-groups/nested-repo-import'
 import { createNestedRepoImportTargetResolver } from '../../project-groups/nested-repo-import-target'
 import { importNestedAsMultiRepoProject } from '../../project-groups/nested-multi-repo-project-import'
+import { isForkFolderCandidate } from '../../project-groups/fork-folder-candidates'
+import { importForkFolderCandidate } from '../../project-groups/fork-folder-candidate-import'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
@@ -63,7 +65,9 @@ export function registerNestedRepoImportHandler(
           store,
           parentPath: scan.selectedPath,
           projectName: args.groupName ?? '',
-          selectedPaths: selection.selectedPaths,
+          selectedPaths: selection.selectedPaths.filter(
+            (path) => !isForkFolderCandidate(scan, path)
+          ),
           rejectedPaths: selection.rejectedPaths,
           connectionId: args.connectionId
         })
@@ -109,6 +113,23 @@ export function registerNestedRepoImportHandler(
               errorCode: 'not_git_repository',
               error: 'Not a valid git repository'
             })
+            continue
+          }
+          if (isForkFolderCandidate(scan, repoPath)) {
+            results.push(
+              await importForkFolderCandidate({
+                path: repoPath,
+                group: groupResolver.getGroupForRepo(repoPath),
+                importedProjectIdsByPath: importedProjectIdsByRepoPath,
+                getRepos: () => store.getRepos(),
+                isHostRow: (repo) => getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID,
+                addRepo: async (repo) => {
+                  store.addRepo(repo)
+                  await prepareLocalWorktreeRootForRepo(store, repo)
+                },
+                moveProjectToGroup: (repo, groupId) => store.moveProjectToGroup(repo, groupId)
+              })
+            )
             continue
           }
           await awaitWindowsHostGitEnvironmentReady({ cwd: repoPath })
