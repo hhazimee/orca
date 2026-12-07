@@ -120,7 +120,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 const readScope = (): ForkAgentsScope => state.scope ?? 'project'
-const readGroupBy = (): ForkAgentsGroupBy => state.groupBy ?? 'status'
+const readGroupBy = (): ForkAgentsGroupBy => state.groupBy ?? 'project'
 const readArchivedAt = (): Readonly<Record<string, number>> => state.archivedAt ?? EMPTY_ARCHIVED
 const readHydrated = (): boolean => hydrated
 

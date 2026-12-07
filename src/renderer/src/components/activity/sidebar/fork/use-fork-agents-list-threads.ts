@@ -6,11 +6,7 @@ import { buildForkAgentSections } from './fork-agent-sections'
 import { buildForkAgentOwnerSections } from './fork-agent-owner-sections'
 import { useForkAgentSectionOwner } from './fork-agent-section-owner'
 import { forkThreadProjectKey } from './fork-agents-project-key'
-import {
-  useForkAgentsGroupBy,
-  useForkAgentsViewHydrated,
-  useForkArchivedAt
-} from './fork-agents-view-store'
+import { useForkAgentsViewHydrated, useForkArchivedAt } from './fork-agents-view-store'
 import { useForkAgentsScope } from './use-fork-agents-scope'
 import { isForkChatArchived } from './fork-chat-archived'
 
@@ -21,13 +17,12 @@ const NO_GROUPS: AgentPaneThreads['visibleThreadGroups'] = []
 /** Narrows upstream's filtered threads to the scope and regroups them by status, project or group. */
 export function useForkAgentsListThreads(threads: AgentPaneThreads): AgentPaneThreads {
   const t = useTranslate()
-  const { effectiveScope, activeProjectKey } = useForkAgentsScope()
+  const { effectiveScope, activeProjectKey, effectiveGroupBy: groupBy } = useForkAgentsScope()
   const archivedAt = useForkArchivedAt()
   // Rendering before the saved archive loads would flash archived chats.
   const hydrated = useForkAgentsViewHydrated()
   const upstreamThreads = threads.visibleThreads
   const defaultHostId = threads.storeData.defaultHostId
-  const groupBy = useForkAgentsGroupBy()
   const ownerOf = useForkAgentSectionOwner(groupBy, defaultHostId)
 
   const visibleThreads = useMemo(

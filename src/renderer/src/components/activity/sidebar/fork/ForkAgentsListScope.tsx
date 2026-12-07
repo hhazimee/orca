@@ -6,11 +6,7 @@ import {
 import { cn } from '@/lib/class-names'
 import { FORK_ARCHIVED_SECTION_KEY } from './fork-agent-sections'
 import { ForkAgentsListContext, type ForkAgentsListContextValue } from './fork-agents-list-context'
-import {
-  setForkAgentsScope,
-  useForkAgentsGroupBy,
-  useForkArchivedAt
-} from './fork-agents-view-store'
+import { setForkAgentsScope, useForkArchivedAt } from './fork-agents-view-store'
 import { ForkAgentsScopeSwitch } from './ForkAgentsScopeSwitch'
 import { useForkAgentsScope } from './use-fork-agents-scope'
 import { useForkActiveProjectName } from './fork-agents-project-key'
@@ -33,9 +29,8 @@ export function ForkAgentsListScope({
   active: boolean
   children: React.ReactNode
 }): React.JSX.Element {
-  const { effectiveScope, activeProjectKey } = useForkAgentsScope()
+  const { effectiveScope, activeProjectKey, effectiveGroupBy: groupBy } = useForkAgentsScope()
   const archivedAt = useForkArchivedAt()
-  const groupBy = useForkAgentsGroupBy()
   const activeProjectName = useForkActiveProjectName()
   const outer = useContext(ActivityThreadCollapseContext)
   const [localKeys, setLocalKeys] = useState<ReadonlySet<string>>(() => new Set())
