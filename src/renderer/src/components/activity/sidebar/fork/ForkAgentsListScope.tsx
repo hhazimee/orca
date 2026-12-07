@@ -9,6 +9,7 @@ import { ForkAgentsListContext, type ForkAgentsListContextValue } from './fork-a
 import { setForkAgentsScope, useForkArchivedAt } from './fork-agents-view-store'
 import { ForkAgentsScopeSwitch } from './ForkAgentsScopeSwitch'
 import { useForkAgentsScope } from './use-fork-agents-scope'
+import { useForkActiveProjectName } from './fork-agents-project-key'
 
 function toggledKey(keys: ReadonlySet<string>, key: string): Set<string> {
   const next = new Set(keys)
@@ -30,6 +31,7 @@ export function ForkAgentsListScope({
 }): React.JSX.Element {
   const { effectiveScope, activeProjectKey } = useForkAgentsScope()
   const archivedAt = useForkArchivedAt()
+  const activeProjectName = useForkActiveProjectName()
   const outer = useContext(ActivityThreadCollapseContext)
   const [localKeys, setLocalKeys] = useState<ReadonlySet<string>>(() => new Set())
   const toggleLocal = useCallback(
@@ -58,6 +60,7 @@ export function ForkAgentsListScope({
         <ForkAgentsScopeSwitch
           scope={effectiveScope}
           projectAvailable={activeProjectKey !== null}
+          projectName={activeProjectName}
           onScopeChange={setForkAgentsScope}
         />
       ) : null}

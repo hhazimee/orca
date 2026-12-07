@@ -65,7 +65,12 @@ function Panel() {
   return (
     <ForkAgentsListContext.Provider value={ALL_PROJECTS_CONTEXT}>
       <div className="flex flex-col bg-worktree-sidebar text-foreground">
-        <ForkAgentsScopeSwitch scope="all" projectAvailable onScopeChange={noop} />
+        <ForkAgentsScopeSwitch
+          scope="all"
+          projectAvailable
+          projectName="orca-ide"
+          onScopeChange={noop}
+        />
         <div className="space-y-0.5 p-1">
           {sections.map((section) => {
             const collapsed = section.key === FORK_ARCHIVED_SECTION_KEY

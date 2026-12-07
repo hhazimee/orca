@@ -1,10 +1,8 @@
 import React, { useContext } from 'react'
 import { Archive, ArchiveRestore, ExternalLink, X } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { ProjectChip } from '@/components/repo/project-chip'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { getActivityThreadWorkspaceTitle } from '@/lib/workspace/activity/activity-thread-display'
@@ -21,8 +19,8 @@ import type { AgentPaneThread } from '@/components/activity/threads/activity-thr
 import { branchDisplayName } from '@/components/sidebar/workspace-card/identity/worktree-branch-display'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import { projectGroupIdFromRepoId } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { forkAgentStatusLine } from './fork-agent-status-line'
+import { ForkThreadProjectLine } from './ForkThreadProjectLine'
 import { ForkAgentsListContext } from './fork-agents-list-context'
 import { isForkChatArchived } from './fork-chat-archived'
 import { setForkChatArchived } from './fork-agents-view-store'
@@ -33,28 +31,7 @@ function forkThreadBranch(thread: AgentPaneThread): string | null {
   return thread.repo && !isFolderRepo(thread.repo) && branch ? branchDisplayName(branch) : null
 }
 
-function ForkThreadProjectChip({ thread }: { thread: AgentPaneThread }): React.JSX.Element | null {
-  const groupId = thread.repo ? null : projectGroupIdFromRepoId(thread.worktree.repoId)
-  const group = useAppStore((s) =>
-    groupId ? s.projectGroups.find((entry) => entry.id === groupId) : undefined
-  )
-  if (thread.repo) {
-    return <ProjectChip repo={thread.repo} className="max-w-[40%]" />
-  }
-  return group ? (
-    <ProjectChip
-      repo={{
-        id: group.id,
-        addedAt: group.createdAt,
-        displayName: group.name,
-        badgeColor: group.color ?? ''
-      }}
-      className="max-w-[40%]"
-    />
-  ) : null
-}
-
-/** The sidebar Agents card: title, one plain status line, then project, branch and agent. */
+/** The sidebar Agents card: project and branch, title, then status, agent and actions. */
 export const ForkAgentCard = React.memo(function ForkAgentCard({
   thread,
   selected,
@@ -76,6 +53,15 @@ export const ForkAgentCard = React.memo(function ForkAgentCard({
   const status = forkAgentStatusLine(thread, t)
   const branch = forkThreadBranch(thread)
   const agentLabel = formatAgentTypeLabel(thread.agentType)
+  const showProject = context?.showProject ?? false
+  const hasLeadLine = showProject || branch !== null
+  const time = (
+    <EventTime
+      timestamp={thread.latestTimestamp}
+      compact
+      className="shrink-0 whitespace-nowrap py-0.5 text-xs font-medium text-foreground/60 hover:text-foreground/60"
+    />
+  )
 
   return (
     <ActivityThreadHoverCard
@@ -99,6 +85,12 @@ export const ForkAgentCard = React.memo(function ForkAgentCard({
           <ThreadAgentStateIndicator thread={thread} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {hasLeadLine ? (
+            <div className="flex min-w-0 items-center gap-1.5">
+              <ForkThreadProjectLine thread={thread} showProject={showProject} branch={branch} />
+              {time}
+            </div>
+          ) : null}
           <div className="flex min-w-0 items-start gap-1.5">
             <button
               type="button"
@@ -119,33 +111,21 @@ export const ForkAgentCard = React.memo(function ForkAgentCard({
             {thread.unread ? (
               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-unread" />
             ) : null}
-            <EventTime
-              timestamp={thread.latestTimestamp}
-              compact
-              className="shrink-0 whitespace-nowrap py-0.5 text-xs font-medium text-foreground/60 hover:text-foreground/60"
-            />
+            {hasLeadLine ? null : time}
           </div>
-          <div
-            className={cn(
-              'min-w-0 truncate text-xs leading-4',
-              status.needsYou ? 'text-agent-question-text' : 'text-foreground/70'
-            )}
-          >
-            {status.text}
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 pt-0.5 text-2xs text-muted-foreground">
-            {context?.showProject ? <ForkThreadProjectChip thread={thread} /> : null}
-            {branch ? (
-              <>
-                <span className="min-w-0 truncate" title={branch}>
-                  {branch}
-                </span>
-                <span aria-hidden="true">·</span>
-              </>
-            ) : null}
+          <div className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
+            <span
+              className={cn(
+                'min-w-0 truncate',
+                status.needsYou ? 'text-agent-question-text' : 'text-foreground/70'
+              )}
+            >
+              {status.text}
+            </span>
+            <span aria-hidden="true">·</span>
             <span className="inline-flex min-w-0 shrink-0 items-center gap-1">
               <AgentTypeIcon agentType={thread.agentType} size={12} />
-              <span className="truncate">{agentLabel}</span>
+              <span className="truncate text-2xs">{agentLabel}</span>
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-1">
               <TooltipProvider delayDuration={800} skipDelayDuration={0}>

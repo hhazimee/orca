@@ -5,10 +5,12 @@ import type { ForkAgentsScope } from '../../../../../../shared/orca-profiles/for
 export function ForkAgentsScopeSwitch({
   scope,
   projectAvailable,
+  projectName,
   onScopeChange
 }: {
   scope: ForkAgentsScope
   projectAvailable: boolean
+  projectName: string | null
   onScopeChange: (scope: ForkAgentsScope) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -28,6 +30,7 @@ export function ForkAgentsScopeSwitch({
       >
         <ToggleGroupItem
           value="project"
+          title={projectName ?? undefined}
           disabled={!projectAvailable}
           // Capture pointer intent before Radix roving focus can consume the click, as SidebarGroupByToggle does.
           onPointerDownCapture={() => {
@@ -36,7 +39,10 @@ export function ForkAgentsScopeSwitch({
             }
           }}
         >
-          {t('auto.components.activity.sidebar.fork.scope.project', 'This project')}
+          <span className="min-w-0 truncate">
+            {projectName ??
+              t('auto.components.activity.sidebar.fork.scope.project', 'This project')}
+          </span>
         </ToggleGroupItem>
         <ToggleGroupItem value="all" onPointerDownCapture={() => onScopeChange('all')}>
           {t('auto.components.activity.sidebar.fork.scope.all', 'All projects')}
