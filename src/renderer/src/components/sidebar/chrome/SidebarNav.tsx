@@ -50,9 +50,6 @@ export function shouldShowAgentDashboardButton(
   return settings?.experimentalAgentDashboardPopout === true
 }
 
-const AgentDashboardSidebarEntry = lazyWithRetry(
-  () => import('../../dashboard/sidebar/AgentDashboardSidebarEntry')
-)
 const LazySidebarTaskNavButton = lazyWithRetry(
   () =>
     import('./SidebarTaskNavButton').then((module) => ({
@@ -74,7 +71,6 @@ const SidebarNav = React.memo(function SidebarNav() {
   const openModal = appStoreActions.openModal
   const updateSettings = appStoreActions.updateSettings
   const activeView = useAppStore((s) => s.activeView)
-  const showAgentDashboardButton = useAppStore((s) => shouldShowAgentDashboardButton(s.settings))
   const showAutomationsButton = useAppStore((s) => shouldShowAutomationsButton(s.settings))
   const showMobileButton = useAppStore((s) => shouldShowMobileButton(s.settings))
   const showArtifactsButton = useAppStore((s) => shouldShowArtifactsButton(s.settings))
@@ -232,11 +228,6 @@ const SidebarNav = React.memo(function SidebarNav() {
         </ContextMenu>
       ) : null}
       <ForkAgentDashboardNavButton />
-      {showAgentDashboardButton ? (
-        <React.Suspense fallback={null}>
-          <AgentDashboardSidebarEntry />
-        </React.Suspense>
-      ) : null}
       {showMobileButton && !appRailVisible ? (
         <ContextMenu>
           <ContextMenuTrigger asChild>
