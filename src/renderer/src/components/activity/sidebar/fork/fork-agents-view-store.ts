@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import {
   normalizeForkAgentsViewState,
   withForkChatArchived,
+  type ForkAgentsGroupBy,
   type ForkAgentsScope,
   type ForkAgentsViewState
 } from '../../../../../../shared/orca-profiles/fork-agents-view-state'
@@ -28,7 +29,7 @@ function uiApi(): Window['api']['ui'] | null {
 }
 
 function sameState(a: ForkAgentsViewState, b: ForkAgentsViewState): boolean {
-  if (a.scope !== b.scope) {
+  if (a.scope !== b.scope || a.groupBy !== b.groupBy) {
     return false
   }
   const aKeys = Object.keys(a.archivedAt ?? {})
@@ -119,11 +120,16 @@ function subscribe(listener: () => void): () => void {
 }
 
 const readScope = (): ForkAgentsScope => state.scope ?? 'project'
+const readGroupBy = (): ForkAgentsGroupBy => state.groupBy ?? 'status'
 const readArchivedAt = (): Readonly<Record<string, number>> => state.archivedAt ?? EMPTY_ARCHIVED
 const readHydrated = (): boolean => hydrated
 
 export function useForkAgentsScopePref(): ForkAgentsScope {
   return useSyncExternalStore(subscribe, readScope)
+}
+
+export function useForkAgentsGroupBy(): ForkAgentsGroupBy {
+  return useSyncExternalStore(subscribe, readGroupBy)
 }
 
 export function useForkArchivedAt(): Readonly<Record<string, number>> {
@@ -140,6 +146,10 @@ export function isForkAgentsViewHydrated(): boolean {
 
 export function setForkAgentsScope(scope: ForkAgentsScope): void {
   update((current) => (current.scope === scope ? current : { ...current, scope }))
+}
+
+export function setForkAgentsGroupBy(groupBy: ForkAgentsGroupBy): void {
+  update((current) => (current.groupBy === groupBy ? current : { ...current, groupBy }))
 }
 
 export function setForkChatArchived(

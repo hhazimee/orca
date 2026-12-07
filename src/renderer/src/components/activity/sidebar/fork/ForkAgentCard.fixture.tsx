@@ -2,6 +2,7 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { ActivityStatusGroupHeader } from '@/components/activity/thread-list/activity-thread-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
+import { buildForkAgentOwnerSections } from './fork-agent-owner-sections'
 import { buildForkAgentSections, FORK_ARCHIVED_SECTION_KEY } from './fork-agent-sections'
 import { ForkAgentsListContext } from './fork-agents-list-context'
 import { ForkAgentCard } from './ForkAgentCard'
@@ -59,9 +60,14 @@ export const states = defineFixture({
   )
 })
 
-function Panel() {
+function Panel({ byProject = false }: { byProject?: boolean }) {
   const t = useTranslate()
-  const sections = buildForkAgentSections(Object.values(T), FORK_FIXTURE_ARCHIVED_AT, t)
+  const sections = byProject
+    ? buildForkAgentOwnerSections(Object.values(T), FORK_FIXTURE_ARCHIVED_AT, t, (thread) => ({
+        key: thread.worktree.repoId,
+        label: thread.repo?.displayName ?? 'notes'
+      }))
+    : buildForkAgentSections(Object.values(T), FORK_FIXTURE_ARCHIVED_AT, t)
   return (
     <ForkAgentsListContext.Provider value={ALL_PROJECTS_CONTEXT}>
       <div className="flex flex-col bg-worktree-sidebar text-foreground">
@@ -99,4 +105,10 @@ export const panel = defineFixture({
   width: 300,
   store: { projectGroups: FORK_FIXTURE_PROJECT_GROUPS },
   render: () => <Panel />
+})
+
+export const panelByProject = defineFixture({
+  width: 300,
+  store: { projectGroups: FORK_FIXTURE_PROJECT_GROUPS },
+  render: () => <Panel byProject />
 })

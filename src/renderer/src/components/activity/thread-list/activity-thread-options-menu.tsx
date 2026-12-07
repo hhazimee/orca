@@ -61,7 +61,8 @@ export function ActivityThreadOptionsMenu({
   showSearch = false,
   onShowSearchChange,
   unreadOnly = false,
-  onUnreadOnlyChange
+  onUnreadOnlyChange,
+  viewMenuItems
 }: {
   groupBy?: ActivityGroupBy
   onGroupByChange?: (groupBy: ActivityGroupBy) => void
@@ -77,6 +78,7 @@ export function ActivityThreadOptionsMenu({
   onShowSearchChange?: (showSearch: boolean) => void
   unreadOnly?: boolean
   onUnreadOnlyChange?: (unreadOnly: boolean) => void
+  viewMenuItems?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const skipCloseAutoFocusRef = React.useRef(false)
@@ -161,6 +163,7 @@ export function ActivityThreadOptionsMenu({
         <DropdownMenuLabel>
           {t('auto.components.activity.ActivityPrototypePage.viewSection', 'View')}
         </DropdownMenuLabel>
+        {viewMenuItems}
         {groupBy && onGroupByChange ? (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>

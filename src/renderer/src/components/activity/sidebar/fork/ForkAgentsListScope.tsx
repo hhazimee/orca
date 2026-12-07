@@ -6,7 +6,11 @@ import {
 import { cn } from '@/lib/class-names'
 import { FORK_ARCHIVED_SECTION_KEY } from './fork-agent-sections'
 import { ForkAgentsListContext, type ForkAgentsListContextValue } from './fork-agents-list-context'
-import { setForkAgentsScope, useForkArchivedAt } from './fork-agents-view-store'
+import {
+  setForkAgentsScope,
+  useForkAgentsGroupBy,
+  useForkArchivedAt
+} from './fork-agents-view-store'
 import { ForkAgentsScopeSwitch } from './ForkAgentsScopeSwitch'
 import { useForkAgentsScope } from './use-fork-agents-scope'
 import { useForkActiveProjectName } from './fork-agents-project-key'
@@ -31,6 +35,7 @@ export function ForkAgentsListScope({
 }): React.JSX.Element {
   const { effectiveScope, activeProjectKey } = useForkAgentsScope()
   const archivedAt = useForkArchivedAt()
+  const groupBy = useForkAgentsGroupBy()
   const activeProjectName = useForkActiveProjectName()
   const outer = useContext(ActivityThreadCollapseContext)
   const [localKeys, setLocalKeys] = useState<ReadonlySet<string>>(() => new Set())
@@ -49,8 +54,12 @@ export function ForkAgentsListScope({
     [baseKeys, outer?.onToggleGroupCollapse, toggleLocal]
   )
   const listContext = useMemo<ForkAgentsListContextValue | null>(
-    () => (active ? { showProject: effectiveScope === 'all', archivedAt } : null),
-    [active, effectiveScope, archivedAt]
+    // A project section already names the project, so its cards drop it.
+    () =>
+      active
+        ? { showProject: effectiveScope === 'all' && groupBy !== 'project', archivedAt }
+        : null,
+    [active, effectiveScope, groupBy, archivedAt]
   )
 
   // `contents` while inactive keeps the list mounted without taking layout space.

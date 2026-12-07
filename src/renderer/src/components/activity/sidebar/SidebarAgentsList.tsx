@@ -18,6 +18,7 @@ import { useAgentPaneThreads } from '@/components/activity/threads/use-agent-pan
 import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
 import '@/components/activity/thread-list/activity-thread-controls'
 import { ActivityThreadOptionsMenu } from '@/components/activity/thread-list/activity-thread-options-menu'
+import { ForkAgentsGroupByMenu } from './fork/ForkAgentsGroupByMenu'
 import type {
   ActivityGroupBy,
   ThreadReadFilter
@@ -253,6 +254,7 @@ function SidebarAgentsListBody({
               onShowSearchChange={handleShowSearchChange}
               unreadOnly={readFilter === 'unread'}
               onUnreadOnlyChange={(unreadOnly) => setReadFilter(unreadOnly ? 'unread' : 'all')}
+              viewMenuItems={<ForkAgentsGroupByMenu />}
             />,
             optionsTarget
           )

@@ -9,7 +9,7 @@ import {
 
 describe('fork agents view state', () => {
   it('round-trips every state that archive and restore produce', () => {
-    let state: ForkAgentsViewState = { scope: 'all' }
+    let state: ForkAgentsViewState = { scope: 'all', groupBy: 'group' }
     const steps: [string, boolean][] = [
       ['chat:a', true],
       ['tab-1:leaf-1', true],
@@ -24,13 +24,14 @@ describe('fork agents view state', () => {
       expect(forkAgentsViewStateSchema.safeParse(state).success).toBe(true)
       expect(normalizeForkAgentsViewState(state)).toEqual(state)
     })
-    expect(state).toEqual({ scope: 'all' })
+    expect(state).toEqual({ scope: 'all', groupBy: 'group' })
   })
 
   it('drops malformed entries and keeps the valid ones', () => {
     expect(
       normalizeForkAgentsViewState({
         scope: 'nowhere',
+        groupBy: 'colour',
         archivedAt: { 'chat:a': 5, 'chat:b': 'x', 'chat:c': Number.NaN, '': 3 },
         extra: true
       })

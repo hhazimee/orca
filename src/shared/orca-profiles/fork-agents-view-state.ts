@@ -5,9 +5,14 @@ export const FORK_AGENTS_SCOPES = ['project', 'all'] as const
 
 export type ForkAgentsScope = (typeof FORK_AGENTS_SCOPES)[number]
 
-/** Fork-only Agents sidebar state: the scope switch and archived chats by pane key. */
+export const FORK_AGENTS_GROUP_BYS = ['status', 'project', 'group'] as const
+
+export type ForkAgentsGroupBy = (typeof FORK_AGENTS_GROUP_BYS)[number]
+
+/** Fork-only Agents sidebar state: the scope switch, sectioning and archived chats by pane key. */
 export type ForkAgentsViewState = {
   scope?: ForkAgentsScope
+  groupBy?: ForkAgentsGroupBy
   archivedAt?: Record<string, number>
 }
 
@@ -17,6 +22,7 @@ export const forkAgentsViewStateSchema = lazyZodSchema(() =>
   z
     .object({
       scope: z.enum(FORK_AGENTS_SCOPES).optional(),
+      groupBy: z.enum(FORK_AGENTS_GROUP_BYS).optional(),
       archivedAt: z.record(z.string(), z.number().finite()).optional()
     })
     .strict()
@@ -24,6 +30,10 @@ export const forkAgentsViewStateSchema = lazyZodSchema(() =>
 
 function isForkAgentsScope(value: unknown): value is ForkAgentsScope {
   return value === 'project' || value === 'all'
+}
+
+function isForkAgentsGroupBy(value: unknown): value is ForkAgentsGroupBy {
+  return value === 'status' || value === 'project' || value === 'group'
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -47,6 +57,9 @@ export function normalizeForkAgentsViewState(value: unknown): ForkAgentsViewStat
   const state: ForkAgentsViewState = {}
   if (isForkAgentsScope(value.scope)) {
     state.scope = value.scope
+  }
+  if (isForkAgentsGroupBy(value.groupBy)) {
+    state.groupBy = value.groupBy
   }
   const rawArchived = value.archivedAt
   if (isRecord(rawArchived)) {
