@@ -24,6 +24,7 @@ import { ForkThreadProjectLine } from './ForkThreadProjectLine'
 import { ForkAgentsListContext } from './fork-agents-list-context'
 import { isForkChatArchived } from './fork-chat-archived'
 import { setForkChatArchived } from './fork-agents-view-store'
+import { useForkAgentCardPlacement } from './fork-agent-card-placement-store'
 
 // Folder workspaces and standalone terminals carry a display name or nothing in `branch`.
 function forkThreadBranch(thread: AgentPaneThread): string | null {
@@ -53,8 +54,12 @@ export const ForkAgentCard = React.memo(function ForkAgentCard({
   const status = forkAgentStatusLine(thread, t)
   const branch = forkThreadBranch(thread)
   const agentLabel = formatAgentTypeLabel(thread.agentType)
-  const showProject = context?.showProject ?? false
-  const hasLeadLine = showProject || branch !== null
+  const placement = useForkAgentCardPlacement(thread.paneKey)
+  const nested = Boolean(context?.nested) && !archived
+  // Under a heading, only a workspace's first card names its branch.
+  const leads = !nested || placement?.branchLead !== false
+  const showProject = (context?.showProject ?? false) && leads
+  const hasLeadLine = leads && (showProject || branch !== null)
   const time = (
     <EventTime
       timestamp={thread.latestTimestamp}
@@ -63,7 +68,7 @@ export const ForkAgentCard = React.memo(function ForkAgentCard({
     />
   )
 
-  return (
+  const card = (
     <ActivityThreadHoverCard
       thread={thread}
       onJumpToWorkspace={onJump}
@@ -181,5 +186,19 @@ export const ForkAgentCard = React.memo(function ForkAgentCard({
         />
       </div>
     </ActivityThreadHoverCard>
+  )
+  if (!nested) {
+    return card
+  }
+  // Guide line under the heading's mark; the negative margin bridges the row gap so it reads as one line.
+  return (
+    <div
+      className={cn(
+        '-mb-0.5 ml-[13px] border-l pb-0.5 pl-1.5',
+        placement?.tone === 'needs' ? 'border-agent-question/60' : 'border-border'
+      )}
+    >
+      {card}
+    </div>
   )
 })

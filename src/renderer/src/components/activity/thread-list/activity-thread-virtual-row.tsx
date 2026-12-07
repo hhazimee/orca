@@ -4,7 +4,10 @@ import { clearActivityThread, isClearableActivityThread } from './activity-clear
 import { ActivityStatusGroupHeader } from './activity-thread-controls'
 import { ActivityThreadContextMenu } from './activity-thread-context-menu'
 import { ActivityThreadRow } from './activity-thread-row'
-import { useForkAgentThreadRow } from '../sidebar/fork/use-fork-agent-thread-row'
+import {
+  useForkAgentSectionHeader,
+  useForkAgentThreadRow
+} from '../sidebar/fork/use-fork-agent-thread-row'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityVirtualItemDescriptor } from './activity-thread-virtual-items'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
@@ -52,6 +55,10 @@ export function ActivityThreadVirtualRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const ThreadRow = useForkAgentThreadRow() ?? ActivityThreadRow
+  const forkHeader = useForkAgentSectionHeader(item.type === 'header' ? item.group : null)
+  if (forkHeader) {
+    return forkHeader
+  }
   if (item.type === 'header') {
     return (
       <div

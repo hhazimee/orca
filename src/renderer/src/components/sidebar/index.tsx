@@ -32,6 +32,8 @@ import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-si
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { SidebarActivityBody } from './sidebar-activity-body'
+import { ForkSidebarBodyTabs } from './fork/ForkSidebarBodyTabs'
+import { ForkProjectsBody } from './fork/ForkProjectsBody'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
@@ -248,6 +250,7 @@ function Sidebar({
         collapsible={botsShown}
         projectsCollapseTarget={setProjectsCollapseTarget}
       />
+      {activityInbox || projectsCollapsed ? null : <ForkSidebarBodyTabs />}
       {!isPairedWebClientWindow() && (
         <>
           <SeveredTerminalDaemonBanner />
@@ -286,20 +289,24 @@ function Sidebar({
             </>
           )}
           <SidebarProjectsListSlot botsShown={botsShown} collapsed={projectsCollapsed}>
-            <WorktreeList
-              scrollOffsetRef={worktreeScrollOffsetRef}
-              scrollAnchorRef={worktreeScrollAnchorRef}
-              workspaceBoardOpen={workspaceBoardOpen}
-              onWorktreeCardClick={closeWorkspaceBoard}
-              // Omitted callbacks fall back to the no-op that turns the drag-to-board preview off.
-              {...(workspaceBoardAvailable
-                ? {
-                    onWorkspaceBoardDragPreviewStart: previewWorkspaceBoardFromDrag,
-                    onWorkspaceBoardDragPreviewCommit: solidifyWorkspaceBoardFromDrag,
-                    onWorkspaceBoardDragPreviewCancel: cancelWorkspaceBoardDragPreview
-                  }
-                : {})}
-              projectsCollapseTarget={projectsCollapseTarget}
+            <ForkProjectsBody
+              classic={
+                <WorktreeList
+                  scrollOffsetRef={worktreeScrollOffsetRef}
+                  scrollAnchorRef={worktreeScrollAnchorRef}
+                  workspaceBoardOpen={workspaceBoardOpen}
+                  onWorktreeCardClick={closeWorkspaceBoard}
+                  // Omitted callbacks fall back to the no-op that turns the drag-to-board preview off.
+                  {...(workspaceBoardAvailable
+                    ? {
+                        onWorkspaceBoardDragPreviewStart: previewWorkspaceBoardFromDrag,
+                        onWorkspaceBoardDragPreviewCommit: solidifyWorkspaceBoardFromDrag,
+                        onWorkspaceBoardDragPreviewCancel: cancelWorkspaceBoardDragPreview
+                      }
+                    : {})}
+                  projectsCollapseTarget={projectsCollapseTarget}
+                />
+              }
             />
           </SidebarProjectsListSlot>
           {projectsCollapsed ? null : <WslMovedProjectsSection />}

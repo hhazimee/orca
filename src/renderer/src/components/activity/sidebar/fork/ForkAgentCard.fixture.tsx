@@ -2,11 +2,12 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { ActivityStatusGroupHeader } from '@/components/activity/thread-list/activity-thread-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
-import { buildForkAgentOwnerSections } from './fork-agent-owner-sections'
+import { buildForkAgentOwnerSections, forkAgentCardPlacements } from './fork-agent-owner-sections'
+import { publishForkAgentCardPlacements } from './fork-agent-card-placement-store'
 import { buildForkAgentSections, FORK_ARCHIVED_SECTION_KEY } from './fork-agent-sections'
 import { ForkAgentsListContext } from './fork-agents-list-context'
 import { ForkAgentCard } from './ForkAgentCard'
-import { ForkAgentsScopeSwitch } from './ForkAgentsScopeSwitch'
+import { ForkAgentOwnerHeader } from './ForkAgentOwnerHeader'
 import {
   FORK_FIXTURE_ARCHIVED_AT,
   FORK_FIXTURE_PROJECT_GROUPS,
@@ -39,8 +40,17 @@ function Card({ thread, hovered = false }: { thread: AgentPaneThread; hovered?: 
 }
 
 const T = FORK_FIXTURE_THREADS
-const ROW_CONTEXT = { showProject: false, archivedAt: FORK_FIXTURE_ARCHIVED_AT }
-const ALL_PROJECTS_CONTEXT = { showProject: true, archivedAt: FORK_FIXTURE_ARCHIVED_AT }
+const ROW_CONTEXT = { showProject: false, nested: false, archivedAt: FORK_FIXTURE_ARCHIVED_AT }
+const ALL_PROJECTS_CONTEXT = {
+  showProject: true,
+  nested: false,
+  archivedAt: FORK_FIXTURE_ARCHIVED_AT
+}
+const BY_PROJECT_CONTEXT = {
+  showProject: false,
+  nested: true,
+  archivedAt: FORK_FIXTURE_ARCHIVED_AT
+}
 
 export const states = defineFixture({
   width: 300,
@@ -68,30 +78,33 @@ function Panel({ byProject = false }: { byProject?: boolean }) {
         label: thread.repo?.displayName ?? 'notes'
       }))
     : buildForkAgentSections(Object.values(T), FORK_FIXTURE_ARCHIVED_AT, t)
+  publishForkAgentCardPlacements(forkAgentCardPlacements(sections))
   return (
-    <ForkAgentsListContext.Provider value={ALL_PROJECTS_CONTEXT}>
+    <ForkAgentsListContext.Provider value={byProject ? BY_PROJECT_CONTEXT : ALL_PROJECTS_CONTEXT}>
       <div className="flex flex-col bg-worktree-sidebar text-foreground">
-        <ForkAgentsScopeSwitch
-          scope="all"
-          projectAvailable
-          projectName="orca-ide"
-          onScopeChange={noop}
-        />
-        <div className="space-y-0.5 p-1">
+        <div className="p-1">
           {sections.map((section) => {
             const collapsed = section.key === FORK_ARCHIVED_SECTION_KEY
             return (
               <div key={section.key}>
-                <div className="pb-1">
-                  <ActivityStatusGroupHeader
-                    group={section}
-                    collapsed={collapsed}
-                    onToggle={noop}
-                  />
-                </div>
+                {byProject && !collapsed ? (
+                  <ForkAgentOwnerHeader group={section} />
+                ) : (
+                  <div className="pb-1">
+                    <ActivityStatusGroupHeader
+                      group={section}
+                      collapsed={collapsed}
+                      onToggle={noop}
+                    />
+                  </div>
+                )}
                 {collapsed
                   ? null
-                  : section.threads.map((thread) => <Card key={thread.paneKey} thread={thread} />)}
+                  : section.threads.map((thread) => (
+                      <div key={thread.paneKey} className="pb-0.5">
+                        <Card thread={thread} />
+                      </div>
+                    ))}
               </div>
             )
           })}

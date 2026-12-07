@@ -10201,6 +10201,18 @@
         "fork": {
           "nestedImport": {
             "includeFolders": "Include folders without git"
+          },
+          "projectBrowser": {
+            "search": "Search {{value0}} projects",
+            "noGroup": "No group",
+            "noMatches": "No matching projects",
+            "workspaceCount": "{{value0}} ws",
+            "newWorkspace": "New workspace",
+            "newWorkspaceIn": "New workspace in {{value0}}"
+          },
+          "bodyTabs": {
+            "active": "Active",
+            "all": "All projects"
           }
         }
       },
@@ -21650,10 +21662,6 @@
           "fork": {
             "restore": "Restore",
             "archive": "Archive",
-            "scope": {
-              "project": "This project",
-              "all": "All projects"
-            },
             "section": {
               "needs": "Needs you",
               "running": "Running",

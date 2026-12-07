@@ -3,7 +3,6 @@ import {
   normalizeForkAgentsViewState,
   withForkChatArchived,
   type ForkAgentsGroupBy,
-  type ForkAgentsScope,
   type ForkAgentsViewState
 } from '../../../../../../shared/orca-profiles/fork-agents-view-state'
 
@@ -119,14 +118,9 @@ function subscribe(listener: () => void): () => void {
   }
 }
 
-const readScope = (): ForkAgentsScope => state.scope ?? 'project'
 const readGroupBy = (): ForkAgentsGroupBy => state.groupBy ?? 'project'
 const readArchivedAt = (): Readonly<Record<string, number>> => state.archivedAt ?? EMPTY_ARCHIVED
 const readHydrated = (): boolean => hydrated
-
-export function useForkAgentsScopePref(): ForkAgentsScope {
-  return useSyncExternalStore(subscribe, readScope)
-}
 
 export function useForkAgentsGroupBy(): ForkAgentsGroupBy {
   return useSyncExternalStore(subscribe, readGroupBy)
@@ -142,10 +136,6 @@ export function useForkAgentsViewHydrated(): boolean {
 
 export function isForkAgentsViewHydrated(): boolean {
   return hydrated
-}
-
-export function setForkAgentsScope(scope: ForkAgentsScope): void {
-  update((current) => (current.scope === scope ? current : { ...current, scope }))
 }
 
 export function setForkAgentsGroupBy(groupBy: ForkAgentsGroupBy): void {

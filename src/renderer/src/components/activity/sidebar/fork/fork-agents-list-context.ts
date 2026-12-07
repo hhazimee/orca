@@ -2,6 +2,8 @@ import { createContext } from 'react'
 
 export type ForkAgentsListContextValue = {
   showProject: boolean
+  /** Cards sit under a project or group heading. */
+  nested: boolean
   archivedAt: Readonly<Record<string, number>>
 }
 

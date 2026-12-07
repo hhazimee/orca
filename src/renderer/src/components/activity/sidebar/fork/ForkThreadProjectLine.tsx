@@ -1,8 +1,7 @@
 import type React from 'react'
 import { RepoMark } from '@/components/repo/RepoMark'
-import { useAppStore } from '@/store'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
-import { projectGroupIdFromRepoId } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
+import { useForkThreadProject } from './use-fork-thread-project'
 
 /** A card's lead line: project mark and name (when shown), then the branch. */
 export function ForkThreadProjectLine({
@@ -14,22 +13,8 @@ export function ForkThreadProjectLine({
   showProject: boolean
   branch: string | null
 }): React.JSX.Element | null {
-  const groupId =
-    showProject && !thread.repo ? projectGroupIdFromRepoId(thread.worktree.repoId) : null
-  const group = useAppStore((s) =>
-    groupId ? s.projectGroups.find((entry) => entry.id === groupId) : undefined
-  )
-  const project = !showProject
-    ? null
-    : (thread.repo ??
-      (group
-        ? {
-            id: group.id,
-            addedAt: group.createdAt,
-            displayName: group.name,
-            badgeColor: group.color ?? ''
-          }
-        : null))
+  const resolved = useForkThreadProject(showProject ? thread : null)
+  const project = showProject ? resolved : null
   if (!project && !branch) {
     return null
   }

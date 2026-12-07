@@ -1,39 +1,45 @@
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo } from 'react'
+import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
 import type { useAgentPaneThreads } from '@/components/activity/threads/use-agent-pane-threads'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
-import { buildForkAgentSections } from './fork-agent-sections'
-import { buildForkAgentOwnerSections } from './fork-agent-owner-sections'
+import { buildForkAgentOwnerSections, forkAgentCardPlacements } from './fork-agent-owner-sections'
+import { publishForkAgentCardPlacements } from './fork-agent-card-placement-store'
 import { useForkAgentSectionOwner } from './fork-agent-section-owner'
-import { forkThreadProjectKey } from './fork-agents-project-key'
-import { useForkAgentsViewHydrated, useForkArchivedAt } from './fork-agents-view-store'
-import { useForkAgentsScope } from './use-fork-agents-scope'
+import {
+  useForkAgentsGroupBy,
+  useForkAgentsViewHydrated,
+  useForkArchivedAt
+} from './fork-agents-view-store'
 import { isForkChatArchived } from './fork-chat-archived'
+import { buildForkAgentSections, forkAgentSectionId } from './fork-agent-sections'
 
 type AgentPaneThreads = ReturnType<typeof useAgentPaneThreads>
 
 const NO_GROUPS: AgentPaneThreads['visibleThreadGroups'] = []
 
-/** Narrows upstream's filtered threads to the scope and regroups them by status, project or group. */
+const ACTIVE_WINDOW_MS = 24 * 60 * 60 * 1000
+
+/** Keeps today's and live agents, then regroups them by status, project or group. */
 export function useForkAgentsListThreads(threads: AgentPaneThreads): AgentPaneThreads {
   const t = useTranslate()
-  const { effectiveScope, activeProjectKey, effectiveGroupBy: groupBy } = useForkAgentsScope()
+  const groupBy = useForkAgentsGroupBy()
   const archivedAt = useForkArchivedAt()
   // Rendering before the saved archive loads would flash archived chats.
   const hydrated = useForkAgentsViewHydrated()
+  const now = useNow(5 * 60_000)
   const upstreamThreads = threads.visibleThreads
-  const defaultHostId = threads.storeData.defaultHostId
-  const ownerOf = useForkAgentSectionOwner(groupBy, defaultHostId)
-
+  // Live, archived, or touched in the last day; older chats stay reachable from All projects.
   const visibleThreads = useMemo(
     () =>
-      effectiveScope === 'project' && activeProjectKey !== null
-        ? upstreamThreads.filter(
-            (thread) => forkThreadProjectKey(thread, defaultHostId) === activeProjectKey
-          )
-        : upstreamThreads,
-    [effectiveScope, activeProjectKey, upstreamThreads, defaultHostId]
+      upstreamThreads.filter(
+        (thread) =>
+          thread.latestTimestamp >= now - ACTIVE_WINDOW_MS ||
+          forkAgentSectionId(thread, archivedAt) !== 'done'
+      ),
+    [upstreamThreads, now, archivedAt]
   )
+  const ownerOf = useForkAgentSectionOwner(groupBy, threads.storeData.defaultHostId)
   const visibleThreadGroups = useMemo(() => {
     if (!hydrated) {
       return NO_GROUPS
@@ -42,6 +48,9 @@ export function useForkAgentsListThreads(threads: AgentPaneThreads): AgentPaneTh
       ? buildForkAgentSections(visibleThreads, archivedAt, t)
       : buildForkAgentOwnerSections(visibleThreads, archivedAt, t, ownerOf)
   }, [hydrated, groupBy, visibleThreads, archivedAt, t, ownerOf])
+  useLayoutEffect(() => {
+    publishForkAgentCardPlacements(forkAgentCardPlacements(visibleThreadGroups))
+  }, [visibleThreadGroups])
   return useMemo(
     () => ({ ...threads, visibleThreads, visibleThreadGroups }),
     [threads, visibleThreads, visibleThreadGroups]

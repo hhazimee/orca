@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SidebarHeaderActions } from './sidebar-header-actions'
+import { openForkActiveAgents } from '../fork/fork-open-active-agents'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
@@ -146,9 +147,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                           aria-label={activityLabel}
                           aria-pressed={agentsViewActive}
                           aria-describedby={activityBadgeId}
-                          onClick={() =>
-                            setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')
-                          }
+                          onClick={() => openForkActiveAgents(setSidebarBody)}
                         >
                           <Bell className="size-3.5" />
                           <span

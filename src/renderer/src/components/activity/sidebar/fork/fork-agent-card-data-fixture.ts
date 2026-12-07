@@ -53,6 +53,8 @@ type Spec = {
   interrupted?: boolean
   repo?: keyof typeof REPOS
   branch?: string
+  /** Shares another spec's workspace. */
+  workspace?: string
 }
 
 export function forkFixtureThread(spec: Spec): AgentPaneThread {
@@ -78,7 +80,7 @@ export function forkFixtureThread(spec: Spec): AgentPaneThread {
     paneKey,
     paneTitle: spec.title,
     worktree: {
-      id: `fork-wt-${spec.id}`,
+      id: `fork-wt-${spec.workspace ?? spec.id}`,
       repoId: repo ? repo.id : 'folder-workspace:fork-group-notes',
       path: `/projects/${spec.id}`,
       head: '',
@@ -163,7 +165,8 @@ export const FORK_FIXTURE_THREADS = {
     minutesAgo: 2,
     toolName: 'apply_patch',
     repo: 'api',
-    branch: 'csv-export'
+    branch: 'db-migration',
+    workspace: 'approval'
   }),
   done: forkFixtureThread({
     id: 'done',
