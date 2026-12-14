@@ -14,6 +14,7 @@ import {
 import { useRepositoryIconImagePicks } from '../../settings/repository/identity/use-repository-icon-image-picks'
 import { RepoIconGlyph } from '../repo-icon'
 import type { ProjectRemoteDisplay } from './project-remote-display'
+import { FORK_GITHUB_AVATAR_ICONS } from '../../../../../shared/repository/appearance/fork-github-avatar-icons'
 
 type FetchStatus = 'idle' | 'fetching' | 'invalid' | 'notFound'
 
@@ -175,7 +176,7 @@ export function ProjectImageSourceList({
 
   return (
     <div className="flex flex-col gap-px">
-      {githubPreview && remote?.owner ? (
+      {FORK_GITHUB_AVATAR_ICONS && githubPreview && remote?.owner ? (
         <SourceRow
           thumb={<SourceThumb repoIcon={githubPreview} />}
           label={t('auto.components.repo.ProjectPeek.githubAvatar', 'GitHub avatar')}

@@ -1,7 +1,9 @@
 import React, { useContext, useMemo } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
 import { RepoMark } from '@/components/repo/RepoMark'
+import { ActivityThreadCollapseContext } from '@/components/activity/thread-list/activity-thread-collapse-context'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ActivityThreadGroup } from '@/components/activity/threads/activity-thread-types'
 import { forkAgentSectionId, forkAgentSectionLabel } from './fork-agent-sections'
@@ -39,7 +41,7 @@ function OwnerCount({
   )
 }
 
-/** Always-open project or group heading: mark, name, and what needs you or is running inside. */
+/** Project or group heading: mark, name, what needs you or is running inside; click to fold. */
 export function ForkAgentOwnerHeader({ group }: { group: ActivityThreadGroup }): React.JSX.Element {
   const archivedAt = useContext(ForkAgentsListContext)?.archivedAt
   const groupId = group.key.startsWith(GROUP_KEY_PREFIX)
@@ -61,11 +63,18 @@ export function ForkAgentOwnerHeader({ group }: { group: ActivityThreadGroup }):
     return { needs, running }
   }, [group.threads, archivedAt])
 
+  const collapse = useContext(ActivityThreadCollapseContext)
+  const collapsed = collapse?.collapsedGroupKeys.has(group.key) ?? false
+  const toggle = (): void => collapse?.onToggleGroupCollapse(group.key)
+
   return (
     <div role="heading" aria-level={3} className="flex h-9 items-end pt-1">
-      <div
+      <button
+        type="button"
+        aria-expanded={!collapsed}
+        onClick={toggle}
         className={cn(
-          'flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5',
+          'group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left transition-colors hover:bg-accent/60',
           counts.needs > 0 && 'bg-agent-question/10'
         )}
       >
@@ -74,10 +83,22 @@ export function ForkAgentOwnerHeader({ group }: { group: ActivityThreadGroup }):
           {group.label}
         </span>
         <span className="flex h-5 shrink-0 items-center gap-2.5">
+          {collapsed ? (
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {group.threads.length}
+            </span>
+          ) : null}
           <OwnerCount tone="needs" count={counts.needs} />
           <OwnerCount tone="running" count={counts.running} />
         </span>
-      </div>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:text-foreground',
+            collapsed && '-rotate-90'
+          )}
+        />
+      </button>
     </div>
   )
 }

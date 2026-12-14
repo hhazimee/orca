@@ -18,7 +18,6 @@ import { getLiveAgentStatusByWorktreeId } from '@/lib/workspace/activity/worktre
 import { createAgentStatusEpochSelector } from '@/lib/agent-status/evidence/agent-status-epoch-selector'
 import { getAgentStatusEpochNow } from '@/lib/agent-status/evidence/agent-status-epoch-clock'
 import { getFolderWorkspaceWorktree } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
-import { getSettingsFocusedExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { getWorkspaceLastActiveAt } from '../../../../../shared/workspace-cleanup/workspace-last-active'
 import type { LiveAgentWorktreeStatus } from '../../../../../shared/sidebar-list/feed-facts/workspace-activity-facts'
 import {
@@ -50,7 +49,6 @@ function parseLiveSignature(signature: string): Map<string, LiveAgentWorktreeSta
 export function useForkProjectBrowserSections(): ForkBrowserSection[] {
   const repos = useAppStore((s) => s.repos)
   const projectGroups = useAppStore((s) => s.projectGroups)
-  const defaultHostId = useAppStore((s) => getSettingsFocusedExecutionHostId(s.settings))
   const storedWorktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const worktreeActivityStamps = useAppStore((s) => s.worktreeActivityStamps)
@@ -95,7 +93,6 @@ export function useForkProjectBrowserSections(): ForkBrowserSection[] {
       repos,
       projectGroups,
       workspaces,
-      defaultHostId,
       lastActiveAtOf: (worktree) =>
         getWorkspaceLastActiveAt(
           worktree.lastActivityAt,
@@ -103,5 +100,5 @@ export function useForkProjectBrowserSections(): ForkBrowserSection[] {
         ),
       liveStatusOf: (worktree) => live.get(worktree.id)
     })
-  }, [repos, projectGroups, workspaces, defaultHostId, visits, liveSignature])
+  }, [repos, projectGroups, workspaces, visits, liveSignature])
 }

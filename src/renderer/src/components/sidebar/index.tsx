@@ -34,6 +34,7 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { SidebarActivityBody } from './sidebar-activity-body'
 import { ForkSidebarBodyTabs } from './fork/ForkSidebarBodyTabs'
 import { ForkProjectsBody } from './fork/ForkProjectsBody'
+import { ForkAgentsBodySlot } from './fork/ForkAgentsBodySlot'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
@@ -261,21 +262,23 @@ function Sidebar({
         fallback={sidebarBody === 'agents' ? <div className="min-h-0 flex-1" /> : null}
       >
         <ActivityThreadCollapseContext.Provider value={agentsCollapseState}>
-          <SidebarActivityBody
-            inbox={activityInbox}
-            active={sidebarBody === 'agents'}
-            readFilter={agentReadFilter}
-            setReadFilter={setAgentReadFilter}
-            groupBy={agentGroupBy}
-            setGroupBy={setAgentGroupBy}
-            query={agentQuery}
-            setQuery={setAgentQuery}
-            optionsTarget={agentOptionsTarget}
-            countTarget={activityCountTarget}
-            badgeTarget={agentBadgeTarget}
-            badgeTooltipTarget={agentBadgeTooltipTarget}
-            scrollTopRef={agentsScrollTopRef}
-          />
+          <ForkAgentsBodySlot>
+            <SidebarActivityBody
+              inbox={activityInbox}
+              active={sidebarBody === 'agents'}
+              readFilter={agentReadFilter}
+              setReadFilter={setAgentReadFilter}
+              groupBy={agentGroupBy}
+              setGroupBy={setAgentGroupBy}
+              query={agentQuery}
+              setQuery={setAgentQuery}
+              optionsTarget={agentOptionsTarget}
+              countTarget={activityCountTarget}
+              badgeTarget={agentBadgeTarget}
+              badgeTooltipTarget={agentBadgeTooltipTarget}
+              scrollTopRef={agentsScrollTopRef}
+            />
+          </ForkAgentsBodySlot>
         </ActivityThreadCollapseContext.Provider>
       </React.Suspense>
       {sidebarBody !== 'agents' && (

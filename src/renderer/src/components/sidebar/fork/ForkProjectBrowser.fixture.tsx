@@ -15,12 +15,17 @@ import { ForkProjectBrowser } from './ForkProjectBrowser'
 // Synthetic data only.
 const now = Date.now()
 
-function group(id: string, name: string, parentPath: string | null): ProjectGroup {
+function group(
+  id: string,
+  name: string,
+  parentPath: string | null,
+  parentGroupId: string | null = null
+): ProjectGroup {
   return {
     id,
     name,
     parentPath,
-    parentGroupId: null,
+    parentGroupId,
     createdFrom: 'manual',
     tabOrder: 0,
     isCollapsed: false,
@@ -85,8 +90,9 @@ function seedBrowser(): void {
       { ...repo('repo-hidden', 'old-prototype', null), hiddenAt: 1 }
     ],
     projectGroups: [
-      group('group-studio', 'Studio', '/work/studio'),
-      group('group-clients', 'Clients', null)
+      group('group-work', 'Work', '/work'),
+      group('group-studio', 'Studio', '/work/studio', 'group-work'),
+      group('group-clients', 'Clients', null, 'group-work')
     ],
     folderWorkspaces: [folder('folder-notes', 'notes', 20), folder('folder-assets', 'assets', 600)],
     worktreesByRepo: {
@@ -139,5 +145,25 @@ export const focusedRow = defineFixture({
       (button) => button.textContent?.includes('billing-api')
     )
     row?.focus()
+  }
+})
+
+export const groupFolded = defineFixture({
+  ...projects,
+  interact: (frame) => {
+    projects.interact?.(frame)
+    frame.querySelector<HTMLButtonElement>('h3 button')?.click()
+  }
+})
+
+// Two "Collapse one level" clicks: the open project closes, then the innermost groups fold.
+export const levelCollapsed = defineFixture({
+  ...projects,
+  interact: async (frame) => {
+    projects.interact?.(frame)
+    for (let click = 0; click < 2; click++) {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      frame.querySelector<HTMLButtonElement>('button[aria-label="Collapse one level"]')?.click()
+    }
   }
 })

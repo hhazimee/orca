@@ -8,7 +8,6 @@ import {
 } from './fork/use-fork-agents-list-threads'
 import { activityThreadStatusId } from '@/components/activity/threads/activity-thread-presentation'
 import { agentListStatusNeedsYou } from '../../../../../shared/agent-status/presentation/agent-list-status'
-import { Input } from '@/components/ui/input'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { hasActivityThreadWorkspace } from '@/components/activity/thread-list/activity-thread-actions'
@@ -19,6 +18,8 @@ import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspac
 import '@/components/activity/thread-list/activity-thread-controls'
 import { ActivityThreadOptionsMenu } from '@/components/activity/thread-list/activity-thread-options-menu'
 import { ForkAgentsGroupByMenu } from './fork/ForkAgentsGroupByMenu'
+import { ForkAgentsFoldAllButton } from './fork/ForkAgentsFoldAllButton'
+import { ForkSidebarSearchRow } from '@/components/sidebar/fork/ForkSidebarSearchRow'
 import type {
   ActivityGroupBy,
   ThreadReadFilter
@@ -187,24 +188,16 @@ function SidebarAgentsListBody({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {showSearch ? (
-        <div className="shrink-0 border-b border-border px-2 py-1.5">
-          <Input
-            ref={activityFilterInputRef}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                handleShowSearchChange(false)
-              }
-            }}
-            placeholder={t(
-              'auto.components.activity.ActivityPrototypePage.795cbf26e2',
-              'Filter...'
-            )}
-            className="h-7 w-full text-[11px] shadow-none focus-visible:ring-0"
-            aria-label={t('auto.components.activity.ActivityPrototypePage.search', 'Search')}
-          />
-        </div>
+        <ForkSidebarSearchRow
+          inputRef={activityFilterInputRef}
+          value={query}
+          onChange={setQuery}
+          onEscape={() => handleShowSearchChange(false)}
+          placeholder={t('auto.components.activity.ActivityPrototypePage.795cbf26e2', 'Filter...')}
+          label={t('auto.components.activity.ActivityPrototypePage.search', 'Search')}
+        >
+          <ForkAgentsFoldAllButton groups={visibleThreadGroups} />
+        </ForkSidebarSearchRow>
       ) : null}
       <ActivityThreadListPane
         activityFilterInputRef={activityFilterInputRef}

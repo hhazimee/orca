@@ -5,13 +5,11 @@ import {
 } from '@/components/activity/thread-list/activity-thread-collapse-context'
 import { cn } from '@/lib/class-names'
 import { FORK_ARCHIVED_SECTION_KEY } from './fork-agent-sections'
-import { FORK_OWNER_SECTION_PREFIX } from './fork-agent-owner-sections'
 import { ForkAgentsListContext, type ForkAgentsListContextValue } from './fork-agents-list-context'
 import { useForkAgentsGroupBy, useForkArchivedAt } from './fork-agents-view-store'
 
 function toggledKey(keys: ReadonlySet<string>, key: string): Set<string> {
-  // Project and group sections never collapse.
-  const next = new Set([...keys].filter((entry) => !entry.startsWith(FORK_OWNER_SECTION_PREFIX)))
+  const next = new Set(keys)
   if (next.has(key)) {
     next.delete(key)
   } else {

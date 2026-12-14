@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { ActivityStatusGroupHeader } from '@/components/activity/thread-list/activity-thread-controls'
 import { useTranslate } from '@/i18n/use-translate'
+import { ActivityThreadCollapseContext } from '@/components/activity/thread-list/activity-thread-collapse-context'
 import type { AgentPaneThread } from '@/components/activity/threads/activity-thread-types'
 import { buildForkAgentOwnerSections, forkAgentCardPlacements } from './fork-agent-owner-sections'
 import { publishForkAgentCardPlacements } from './fork-agent-card-placement-store'
@@ -79,38 +81,50 @@ function Panel({ byProject = false }: { byProject?: boolean }) {
       }))
     : buildForkAgentSections(Object.values(T), FORK_FIXTURE_ARCHIVED_AT, t)
   publishForkAgentCardPlacements(forkAgentCardPlacements(sections))
+  // The second project shows folded.
+  const foldedKey = byProject ? (sections[1]?.key ?? null) : null
+  const collapse = useMemo(
+    () => ({
+      collapsedGroupKeys: new Set(foldedKey ? [foldedKey] : []),
+      onToggleGroupCollapse: noop
+    }),
+    [foldedKey]
+  )
+  const folded = collapse.collapsedGroupKeys
   return (
-    <ForkAgentsListContext.Provider value={byProject ? BY_PROJECT_CONTEXT : ALL_PROJECTS_CONTEXT}>
-      <div className="flex flex-col bg-worktree-sidebar text-foreground">
-        <div className="p-1">
-          {sections.map((section) => {
-            const collapsed = section.key === FORK_ARCHIVED_SECTION_KEY
-            return (
-              <div key={section.key}>
-                {byProject && !collapsed ? (
-                  <ForkAgentOwnerHeader group={section} />
-                ) : (
-                  <div className="pb-1">
-                    <ActivityStatusGroupHeader
-                      group={section}
-                      collapsed={collapsed}
-                      onToggle={noop}
-                    />
-                  </div>
-                )}
-                {collapsed
-                  ? null
-                  : section.threads.map((thread) => (
-                      <div key={thread.paneKey} className="pb-0.5">
-                        <Card thread={thread} />
-                      </div>
-                    ))}
-              </div>
-            )
-          })}
+    <ActivityThreadCollapseContext.Provider value={collapse}>
+      <ForkAgentsListContext.Provider value={byProject ? BY_PROJECT_CONTEXT : ALL_PROJECTS_CONTEXT}>
+        <div className="flex flex-col bg-worktree-sidebar text-foreground">
+          <div className="p-1">
+            {sections.map((section) => {
+              const collapsed = section.key === FORK_ARCHIVED_SECTION_KEY || folded.has(section.key)
+              return (
+                <div key={section.key}>
+                  {byProject && section.key !== FORK_ARCHIVED_SECTION_KEY ? (
+                    <ForkAgentOwnerHeader group={section} />
+                  ) : (
+                    <div className="pb-1">
+                      <ActivityStatusGroupHeader
+                        group={section}
+                        collapsed={collapsed}
+                        onToggle={noop}
+                      />
+                    </div>
+                  )}
+                  {collapsed
+                    ? null
+                    : section.threads.map((thread) => (
+                        <div key={thread.paneKey} className="pb-0.5">
+                          <Card thread={thread} />
+                        </div>
+                      ))}
+                </div>
+              )
+            })}
+          </div>
         </div>
-      </div>
-    </ForkAgentsListContext.Provider>
+      </ForkAgentsListContext.Provider>
+    </ActivityThreadCollapseContext.Provider>
   )
 }
 

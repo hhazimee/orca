@@ -9,6 +9,7 @@ import { getRepoLucideIconOptions } from '../../../repo/repo-icon'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useRepositoryIconImagePicks } from './use-repository-icon-image-picks'
+import { FORK_GITHUB_AVATAR_ICONS } from '../../../../../../shared/repository/appearance/fork-github-avatar-icons'
 
 const RepositoryIconEmojiPicker = lazyWithRetry(
   () =>
@@ -67,22 +68,26 @@ export function RepositoryIconTabs({
       <TabsContent value="letters">{lettersPanel}</TabsContent>
 
       <TabsContent value="avatar" className="space-y-3">
-        <Button
-          type="button"
-          variant="default"
-          className="w-full gap-2"
-          disabled={loadingGitHub}
-          onClick={() => void onUseGitHubAvatar()}
-        >
-          <Github className="size-3.5" />
-          {t('auto.components.settings.RepositoryIconPicker.cc76342291', 'Use GitHub avatar')}
-        </Button>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'auto.components.settings.RepositoryIconPicker.7da623abcc',
-            "Used by default — GitHub always provides one, even when the owner hasn't set a custom image."
-          )}
-        </p>
+        {FORK_GITHUB_AVATAR_ICONS ? (
+          <>
+            <Button
+              type="button"
+              variant="default"
+              className="w-full gap-2"
+              disabled={loadingGitHub}
+              onClick={() => void onUseGitHubAvatar()}
+            >
+              <Github className="size-3.5" />
+              {t('auto.components.settings.RepositoryIconPicker.cc76342291', 'Use GitHub avatar')}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'auto.components.settings.RepositoryIconPicker.7da623abcc',
+                "Used by default — GitHub always provides one, even when the owner hasn't set a custom image."
+              )}
+            </p>
+          </>
+        ) : null}
         <Button
           type="button"
           variant="outline"

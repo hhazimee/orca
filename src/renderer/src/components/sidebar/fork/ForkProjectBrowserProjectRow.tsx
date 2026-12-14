@@ -1,5 +1,6 @@
 import React from 'react'
-import { Folder } from 'lucide-react'
+import { ChevronRight, Folder } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { RepoMark } from '@/components/repo/RepoMark'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
@@ -39,9 +40,17 @@ export const ForkProjectBrowserProjectRow = React.memo(function ForkProjectBrows
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           data-fork-project-row=""
-          className="flex h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-[13px] text-foreground outline-none group-hover:bg-worktree-sidebar-accent group-has-[:focus-visible]:bg-worktree-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="flex h-8 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-[13px] text-foreground outline-none group-hover:bg-worktree-sidebar-accent group-has-[:focus-visible]:bg-worktree-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={() => onToggle(project.key)}
         >
+          <ChevronRight
+            aria-hidden="true"
+            className={cn(
+              'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
+              open && 'rotate-90',
+              project.workspaces.length === 0 && 'invisible'
+            )}
+          />
           {project.repo ? (
             <RepoMark repo={project.repo} />
           ) : (

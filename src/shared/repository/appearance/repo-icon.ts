@@ -1,4 +1,5 @@
 import { validateRasterImageDataUri } from '../../file-preview/image-data-uri'
+import { forkDropsGitHubAvatar } from './fork-github-avatar-icons'
 
 export type RepoIconImageSource = 'upload' | 'file' | 'favicon' | 'github'
 
@@ -175,6 +176,9 @@ export function sanitizeRepoIcon(value: unknown): RepoIcon | null | undefined {
     const source = typeof candidate.source === 'string' ? candidate.source : ''
     if (!isRepoIconImageSource(source) || src.length > MAX_REPO_ICON_DATA_URL_LENGTH) {
       return undefined
+    }
+    if (forkDropsGitHubAvatar(source)) {
+      return null
     }
     if (!isSupportedImageSrc(candidate, src, source)) {
       return undefined

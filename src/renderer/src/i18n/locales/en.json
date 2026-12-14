@@ -10208,7 +10208,9 @@
             "noMatches": "No matching projects",
             "workspaceCount": "{{value0}} ws",
             "newWorkspace": "New workspace",
-            "newWorkspaceIn": "New workspace in {{value0}}"
+            "newWorkspaceIn": "New workspace in {{value0}}",
+            "collapseLevel": "Collapse one level",
+            "expandLevel": "Expand one level"
           },
           "bodyTabs": {
             "active": "Active",
@@ -21662,6 +21664,8 @@
           "fork": {
             "restore": "Restore",
             "archive": "Archive",
+            "collapseAll": "Collapse all",
+            "expandAll": "Expand all",
             "section": {
               "needs": "Needs you",
               "running": "Running",
